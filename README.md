@@ -107,5 +107,6 @@ PostgreSQL/pgvector、Alembic 迁移、Redis/Celery、Docker Compose、登录/RB
 7. [API 与状态机](docs/phase0/03-api-and-state-machines.md)
 8. [AI 内容、SEO/GEO 与比价设计](docs/phase0/04-ai-sourcing-seo.md)
 9. [任务、测试、成本与风险](docs/phase0/05-delivery-testing-costs-risks.md)
+10. [Amazon 商品数据接入调研](docs/research/amazon-data-access-2026-12-16.md)
 
 原始需求与基线保存在 `docs/baseline/`。真实第三方接口必须具备正式文档、授权和契约测试；真实支付、自动采购与生产部署必须另行确认。

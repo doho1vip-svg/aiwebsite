@@ -49,7 +49,7 @@
 | `pnpm typecheck` | PASS，无 TypeScript 错误 |
 | `pnpm test` | PASS，4 个测试文件、**14 个测试**通过 |
 | `pnpm test:api` | PASS，**6 个 API 契约测试**通过；有 1 条 Starlette TestClient/httpx 弃用警告，不影响结果 |
-| `pnpm test:docs` | PASS，9 个当前文档中的 **18 个本地链接**均可解析 |
+| `pnpm test:docs` | PASS，10 个当前文档中的 **20 个本地链接**均可解析 |
 | `pnpm build` | PASS，Next.js 生产构建成功，**36 个静态页面**生成 |
 | `pnpm test:e2e` | PASS，Chrome/Playwright **7/7** 通过，包括 390px 移动端无横向溢出、搜索到 PDP、Mock Checkout、幂等重放/冲突、SEO 防护和 404 |
 | `pnpm dev:api` + HTTP 请求 | Uvicorn 在 8000 端口启动成功；`/health/ready` 返回 200，缺失商品返回 404 和一致的 `request_id` |
@@ -83,6 +83,9 @@
 5. **演示内容默认不开放索引**：即使部署到公网，也应保持 noindex/robots disallow，直到替换为真实、合规、审核后的商品。
 6. **成本与工期仍是规划估算**：Phase 0 文档中的人日和云费用区间不是供应商报价或交付承诺。
 
+## 外部数据调研：Amazon
+
+已完成 [Amazon 商品数据接入调研](docs/research/amazon-data-access-2026-12-16.md)（2026-12-16）。结论：Creators API 面向已审核的 Amazon Associates 联盟导购，SP-API 面向授权 Sellers/Vendors；二者都不是可任意搬运图文到独立站自营的公共免费货源。等待用户确认“Amazon 联盟跳转”还是“独立站自营/代发”，在授权和正式凭证到位前不实现真实接入。
 ## 阻碍与需要用户提供
 
 1. 是否能提供 **100 个真实商品**及合规的图片、文案、品牌/认证素材授权；当前只有 12 个合成商品。

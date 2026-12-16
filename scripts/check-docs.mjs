@@ -11,7 +11,9 @@ const files = [
   "DEVELOPMENT_STATUS.md",
   "TASKS.md",
   "PHASE0_CONFIRMATION.md",
-].map((name) => path.join(root, name)).concat(phaseZeroFiles);
+].map((name) => path.join(root, name)).concat(phaseZeroFiles, [
+  path.join(root, "docs", "research", "amazon-data-access-2026-12-16.md"),
+]);
 
 let checked = 0;
 const failures = [];
