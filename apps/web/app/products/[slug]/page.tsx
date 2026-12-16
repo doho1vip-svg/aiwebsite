@@ -1,0 +1,173 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { AddToCart } from "@/components/add-to-cart";
+import { Breadcrumbs } from "@/components/breadcrumbs";
+import { ProductArt } from "@/components/product-art";
+import { ProductGrid } from "@/components/product-grid";
+import { SectionHeading } from "@/components/section-heading";
+import { JsonLd, breadcrumbSchema, productSchema } from "@/lib/json-ld";
+import {
+  formatPrice,
+  getCategory,
+  getCategoryPath,
+  getProduct,
+  getRelatedProducts,
+  products,
+} from "@/lib/catalog";
+import { pageMetadata } from "@/lib/site";
+
+type ProductPageProps = { params: Promise<{ slug: string }> };
+
+export function generateStaticParams() {
+  return products.map((product) => ({ slug: product.slug }));
+}
+
+export async function generateMetadata({ params }: ProductPageProps): Promise<Metadata> {
+  const { slug } = await params;
+  const product = getProduct(slug);
+  if (!product) return { title: "Product not found" };
+  return pageMetadata({
+    title: product.name,
+    description: product.shortDescription,
+    path: `/products/${product.slug}`,
+    images: [`/api/demo-art/${product.slug}`],
+  });
+}
+
+export default async function ProductPage({ params }: ProductPageProps) {
+  const { slug } = await params;
+  const product = getProduct(slug);
+  if (!product) notFound();
+
+  const category = getCategory(product.category);
+  const categoryPath = category ? getCategoryPath(category) : [];
+  const related = getRelatedProducts(product, 4);
+  const breadcrumbs = [
+    ...categoryPath.map((item) => ({ name: item.name, path: `/categories/${item.slug}` })),
+    { name: product.name },
+  ];
+  const faqSchema = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: product.faqs.map((faq) => ({
+      "@type": "Question",
+      name: faq.question,
+      acceptedAnswer: { "@type": "Answer", text: faq.answer },
+    })),
+  };
+
+  return (
+    <>
+      <JsonLd data={[productSchema(product, category), breadcrumbSchema([{ name: "Home", path: "/" }, ...breadcrumbs]), faqSchema]} />
+      <div className="container">
+        <Breadcrumbs items={breadcrumbs} />
+        <div className="pdp">
+          <div className="pdp-grid">
+            <div className="pdp-gallery">
+              <ProductArt art={product.art} alt={product.imageAlt} />
+              <p className="pdp-gallery-note">Original illustrative artwork for this synthetic demo. It is not a photograph of a real product.</p>
+            </div>
+
+            <div className="pdp-info">
+              <div className="pdp-kicker">
+                <span>Sample product</span>
+                {category ? <span>· <Link href={`/categories/${category.slug}`}>{category.name}</Link></span> : null}
+              </div>
+              <h1>{product.name}</h1>
+              <p className="pdp-short">{product.shortDescription}</p>
+              <div className="pdp-price">
+                <strong>{formatPrice(product.price)}</strong>
+                <span>Illustrative USD price · not a real offer</span>
+              </div>
+              <p className="pdp-summary">{product.summary}</p>
+
+              <AddToCart product={product} />
+
+              <div className="demo-shipping">
+                <div>
+                  <strong>Delivery example: {product.demoShippingDays}</strong>
+                  <span>Not a delivery promise. Real ETA requires verified warehouse, inventory and address data.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="pdp-section-grid">
+            <div className="pdp-content">
+              <section aria-labelledby="key-features">
+                <h2 id="key-features">What stands out</h2>
+                <ul className="feature-list">
+                  {product.features.map((feature) => <li key={feature}>{feature}</li>)}
+                </ul>
+              </section>
+
+              <section aria-labelledby="use-cases">
+                <h2 id="use-cases">Where it fits</h2>
+                <ul className="check-list">
+                  {product.useCases.map((useCase) => <li key={useCase}>{useCase}</li>)}
+                </ul>
+              </section>
+
+              <section aria-labelledby="package-contents">
+                <h2 id="package-contents">What is included</h2>
+                <ul className="check-list">
+                  {product.includes.map((item) => <li key={item}>{item}</li>)}
+                </ul>
+              </section>
+
+              <section aria-labelledby="limitations">
+                <h2 id="limitations">Limitations to know</h2>
+                <ul className="check-list limitations">
+                  {product.limitations.map((limitation) => <li key={limitation}>{limitation}</li>)}
+                </ul>
+              </section>
+
+              <section aria-labelledby="product-faqs">
+                <h2 id="product-faqs">Questions about this sample</h2>
+                {product.faqs.map((faq) => (
+                  <div className="faq-item" key={faq.question}>
+                    <h3>{faq.question}</h3>
+                    <p>{faq.answer}</p>
+                  </div>
+                ))}
+              </section>
+            </div>
+
+            <aside>
+              <section aria-labelledby="specifications">
+                <h2 id="specifications">Specifications</h2>
+                <table className="spec-table">
+                  <tbody>
+                    {product.specs.map((spec) => (
+                      <tr key={spec.label}>
+                        <th scope="row">{spec.label}</th>
+                        <td>{spec.value}</td>
+                      </tr>
+                    ))}
+                    <tr>
+                      <th scope="row">Demo SKU</th>
+                      <td>{product.variants.map((variant) => variant.sku).join(", ")}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </section>
+              <p className="fact-note" style={{ marginTop: 22 }}>
+                <strong>Data status: synthetic demo.</strong><br />
+                These values have not been verified against a manufacturer, supplier or physical sample.
+                The production content engine requires a fact ID, source, verification time and approval before publication.
+              </p>
+            </aside>
+          </div>
+        </div>
+      </div>
+
+      <section className="related-section">
+        <div className="container">
+          <SectionHeading eyebrow="Keep exploring" title="Related sample products" href="/search" linkLabel="All products" />
+          <ProductGrid products={related} />
+        </div>
+      </section>
+    </>
+  );
+}

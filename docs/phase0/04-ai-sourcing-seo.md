@@ -1,6 +1,6 @@
 # Phase 0-04：AI 内容、同款、比价、SEO/GEO 与 Feed 设计
 
-状态：**待确认**。本文件中的算法分数是内部排序/质量规则，不是 Google、ChatGPT、Gemini 的官方排名或收录概率。
+状态：**方案已确认，实施中**。实际完成范围见 [DEVELOPMENT_STATUS.md](../../DEVELOPMENT_STATUS.md)。本文件中的算法分数是内部排序/质量规则，不是 Google、ChatGPT、Gemini 的官方排名或收录概率。
 
 ## 1. 供应商与数据渠道能力矩阵
 

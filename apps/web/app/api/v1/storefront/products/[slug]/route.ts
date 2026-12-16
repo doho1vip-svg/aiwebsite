@@ -1,0 +1,16 @@
+import { NextRequest, NextResponse } from "next/server";
+import { getProduct } from "@/lib/catalog";
+
+type RouteContext = { params: Promise<{ slug: string }> };
+
+export async function GET(_request: NextRequest, context: RouteContext) {
+  const { slug } = await context.params;
+  const product = getProduct(slug);
+  if (!product) {
+    return NextResponse.json(
+      { code: "product_not_found", detail: "No demo product exists with this slug." },
+      { status: 404 },
+    );
+  }
+  return NextResponse.json({ data: product, meta: { kind: "synthetic_demo" } });
+}

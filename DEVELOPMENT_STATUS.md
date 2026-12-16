@@ -4,44 +4,101 @@
 
 ## 当前阶段
 
-Phase 0：**架构与开发计划初稿完成，等待用户确认**。尚未编写应用代码、创建数据库、安装项目依赖或执行迁移。
+用户已选择 **A：AI 搜索商城 MVP 优先**。当前完成的是一个**可运行、可演示的 A 阶段垂直切片**，不是 Phase 1–10 全部完成，也不是可上线的真实商城。
 
-## 已完成
+- Phase 0：架构与实施设计完成。
+- Phase 1/2/5/7：仅完成下述局部切片。
+- 真实支付、自动采购、生产部署：仍关闭，未执行。
 
-- 检查当前目录：仅有 12 个需求/配置文件，无应用源码、测试或 Git 元数据；未发现需要保留的既有实现。
-- 完整阅读 PRD、AGENTS、架构/数据库/API/任务基线及配置示例。
-- 形成以下设计：
-  - 最终推荐架构与部署边界；
-  - 分域 ER、逐表字段、索引、约束和迁移顺序；
-  - OpenAPI 路径、鉴权、幂等、错误格式和关键状态机；
-  - AI 事实/内容评分、同款匹配、比价与利润规则；
-  - SEO/GEO/AEO、Sitemap、JSON-LD、Feed、五组实验和真实监控；
-  - 10k PDP / 50k SKU 测试方案、阶段任务、成本与风险。
-- 原始需求与基线文档已保存到 `docs/baseline/`；PRD.md 未修改。
+## 本轮已完成
+
+### 商城前台
+
+- 临时品牌 Northline Market；`demo-2026-12-16` 数据集包含 **12 个合成商品、11 个分类、3 篇购买指南和 7 个信息页**。
+- 首页、分类、搜索/排序、PDP、变体/SKU、规格、包装清单、适用场景、局限与 FAQ。
+- 商品比较、指南列表与详情、About/Contact/Shipping/Returns/Privacy/Terms/FAQ、404。
+- 购物车 LocalStorage 状态、数量编辑、移除、抽屉与移动端布局。
+- Mock Checkout：虚构信息确认、服务端 SKU 价格重算、演示订单结果、购物车清空。
+- 商品 SVG 占位图、健康检查、响应式样式和基础无障碍语义。
+
+### AI 搜索/SEO/GEO 基础
+
+- 服务端渲染/静态生成 HTML、语义标题、Breadcrumb、FAQ、Article 和 Product JSON-LD。
+- canonical、Open Graph/Twitter metadata、robots metadata、Sitemap、`llms.txt`。
+- 合成数据强制 `noindex, nofollow, nocache`；`/robots.txt` 为全站 `Disallow: /`；演示 Sitemap 返回空数组。
+- Product JSON-LD 不生成虚假 offers、评分、GTIN、MPN 或品牌。
+- 索引开关同时检查显式环境变量和真实数据类型，避免误把演示商品开放索引。
+
+### API 与工程基座
+
+- Next.js：商品列表/详情、健康检查、Mock Checkout。
+- FastAPI：健康存活/就绪、商品列表/搜索/父分类含子分类、商品详情、`application/problem+json` 404、请求 ID、OpenAPI。
+- 两端共享 `data/demo/catalog.json`，但当前 Next.js 页面直接调用本地 TypeScript 数据层，**尚未改为通过 HTTP 调用 FastAPI**。
+- 金额接口使用十进制字符串，例如 `"price": "34.99"`、`amounts.subtotal: "34.99"`；前端使用 `Decimal.js` 计算，未知运费/税费/总额返回 `null`。
+- 订单号日期使用 UTC；Mock 订单仅保存在进程内存，重启丢失。
+- Checkout 强制 `Idempotency-Key`；相同 key 和相同规范化载荷重放同一响应，不同载荷返回 409。请求指纹为 SHA-256，规范化会递归排序对象键并保留数组顺序。
+- pnpm workspace、TypeScript、Vitest、Playwright、Pytest、Python venv 和依赖锁文件已配置。
+- `.gitignore` 覆盖依赖、Python 虚拟环境、构建产物、测试输出、本地数据和密钥文件；`.env.example` 未包含真实密钥。
 
 ## 实际运行的验证
 
-- 已运行目录/文件统计与运行时检查。
-- Node.js `v24.16.0`、npm `11.13.0`、pnpm `11.25.0`、Git `2.54.0` 可用。
-- 未检测到 `python`/`py`、`docker`。
-- 未运行编译、单元/集成/E2E、负载、安全或第三方契约测试，因为尚无应用代码。
-- 未访问或验证任何第三方真实 API、报价、模型价格或云资源价格。
+以下命令均在项目根目录实际执行：
 
-## 阻碍与待确认
+| 命令/检查 | 实际结果 |
+|---|---|
+| `pnpm typecheck` | PASS，无 TypeScript 错误 |
+| `pnpm test` | PASS，4 个测试文件、**14 个测试**通过 |
+| `pnpm test:api` | PASS，**6 个 API 契约测试**通过；有 1 条 Starlette TestClient/httpx 弃用警告，不影响结果 |
+| `pnpm test:docs` | PASS，9 个当前文档中的 **18 个本地链接**均可解析 |
+| `pnpm build` | PASS，Next.js 生产构建成功，**36 个静态页面**生成 |
+| `pnpm test:e2e` | PASS，Chrome/Playwright **7/7** 通过，包括 390px 移动端无横向溢出、搜索到 PDP、Mock Checkout、幂等重放/冲突、SEO 防护和 404 |
+| `pnpm dev:api` + HTTP 请求 | Uvicorn 在 8000 端口启动成功；`/health/ready` 返回 200，缺失商品返回 404 和一致的 `request_id` |
+| 浏览器控制台 | 前一轮 E2E 检查无控制台错误；本轮未新增人工控制台审查 |
+| PRD 基线 | Phase 0 已核验 `PRD.md` 与 `docs/baseline/PRD.md` SHA-256 一致，PRD 未修改 |
+| Phase 0 文档链接 | 已检查：0 个失效本地链接；示例 JSON 可解析 |
 
-- 用户需确认架构、是否安装 Python/Docker、是否初始化 Git，以及是否采用“先 100 个真实商品试点”的快速路径。
-- 10,000 个真实商品的数据来源、图片/文案/品牌素材权利尚未提供。
-- Doba/Saleyee 等供应商正式 API 文档、授权、报价与代发条款尚未提供；当前真实接入均为 Blocked。
-- 美国经营/税务/支付资质、域名、客服与退货方案、AI 模型预算尚未确认。
-- 真实支付、自动采购、生产部署均默认关闭，且未获执行确认。
+本轮修复的实际问题：
 
-## 下一步
+1. FastAPI 详情路由的 `dict | JSONResponse` 返回注解触发响应模型错误，已通过 `response_model=None` 修复。
+2. 中间件未把生成的 request ID 写入 `request.state`，导致错误体显示 `unavailable`；已修复并增加断言。
+3. 商品金额初版使用 `price_cents`，与 PRD/API_SPEC 的十进制字符串约定不一致；已改为十进制字符串和 Decimal 计算。
+4. 初版幂等哈希的 JSON replacer 会漏掉嵌套 SKU/数量；已改为递归规范化 + SHA-256，并增加回归测试。
 
-用户确认 `PHASE0_CONFIRMATION.md` 中的决策后，进入 Phase 1：工程基座、Docker Compose、Alembic、RBAC/2FA、审计、任务与测试。每阶段结束在此记录实际运行的命令、结果、未测试项、架构变更和阻碍。
+## 未测试项与未验证声明
 
-## 文档一致性检查（实际执行）
+- **未做人工视觉验收**：当前模型不能查看本地截图；只生成了桌面/移动截图并执行 DOM、布局和浏览器断言。截图位于 `artifacts/`，该目录被 Git 忽略。
+- E2E 仅使用本机 Chrome；未覆盖 Firefox、Safari/WebKit、真实移动设备或完整无障碍审计。
+- 未执行负载、容量、SAST/依赖扫描、OWASP 基线、CSRF/越权、备份恢复、故障注入或多实例并发测试。
+- 未验证真实支付、Webhook、供应商、物流、AI 模型、GSC、Merchant Center、广告归因或任何第三方报价。
+- 未执行 PostgreSQL/Redis/Alembic 迁移、Docker Compose、RBAC/2FA/审计或后台权限测试，因为这些能力尚未实现。
+- 未验证生产构建在域名、HTTPS、CDN、真实爬虫和真实 AI 抓取器下的表现。
+- 没有真实商品转化、收录、排名、流量或收入数据；不得作保证性声明。
 
-- `PRD.md` 与 `docs/baseline/PRD.md` 的 SHA-256 一致：PRD 未修改。
-- `sourcing_rules.example.json` 已成功解析；`minimum_profit_margin=0.20`、`auto_purchase_enabled=false`。
-- Phase 0 文档中的本地 Markdown 链接检查：0 个失效链接，结果 PASS。
-- 数据模型文档包含 116 个三级代码标题（含表与补充设计项）；API 文档列出 92 个方法+路径条目。该统计只用于完整性检查，不代表已有对应实现。
+## 架构决策与临时边界
+
+1. **先以 JSON 目录验证前台信息架构**：适合少量合成数据和快速演示，不替代商品数据库、事实来源、审核版本和图片权利管理。
+2. **Next.js 与 FastAPI 暂时并存**：前者负责页面和 Mock Checkout，后者作为后端 API 契约切片；后续应由 FastAPI 提供统一持久化领域服务，避免长期维护两套业务逻辑。
+3. **Mock Checkout 只做请求级演示**：内存 Map 不具备生产幂等、并发控制、持久化或对账能力；不能视为订单系统。
+4. **未知费用不填零**：运费、税费和最终总额在未计算时为 `null`。
+5. **演示内容默认不开放索引**：即使部署到公网，也应保持 noindex/robots disallow，直到替换为真实、合规、审核后的商品。
+6. **成本与工期仍是规划估算**：Phase 0 文档中的人日和云费用区间不是供应商报价或交付承诺。
+
+## 阻碍与需要用户提供
+
+1. 是否能提供 **100 个真实商品**及合规的图片、文案、品牌/认证素材授权；当前只有 12 个合成商品。
+2. 供应商名单、正式 API 文档、账号授权、代发/退货条款和真实报价；没有则继续使用人工/CSV，不能虚构接入。
+3. 美国经营主体、支付服务商、税务、客服与退货地址方案。
+4. 域名、品牌视觉偏好、AI 模型预算，以及是否允许把商品事实发送给所选模型。
+5. 是否有 Search Console、Merchant Center 等平台授权。
+6. 是否同意下一阶段优先补齐 **PostgreSQL/Alembic、RBAC/2FA/审计、持久订单与管理后台**，而不是继续扩展静态页面。
+
+## 下一步建议
+
+- 若目标是尽快形成可审核的真实商品试点：先提供 100 个真实商品及素材权利清单，再做导入、事实校验、审核和真实数据索引门禁。
+- 若继续内部开发：进入 Phase 1 持久化工程基座，将商品、订单、幂等、审计和任务状态迁入数据库；随后再接支付/采购 Adapter。
+- 在真实数据、正式授权和生产确认之前，不开放索引、不启用真实支付、不执行自动采购、不部署生产。
+
+## Git 记录
+
+- Phase 0 设计初始提交：`673c1f1 Document Phase 0 commerce architecture`。
+- 商城、API、测试与文档的实现已纳入 Git；具体提交哈希可通过 `git log --oneline` 查看。

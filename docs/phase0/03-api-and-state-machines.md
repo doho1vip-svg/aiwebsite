@@ -1,6 +1,6 @@
 # Phase 0-03：OpenAPI 设计、接口契约与状态机
 
-状态：**待确认**。以下为自有系统 API 设计，不是任何供应商或平台的真实接口。Phase 1 起由 FastAPI 生成 OpenAPI 3.1，并通过契约测试与前端类型生成保持一致。
+状态：**方案已确认，实施中**。实际完成范围见 [DEVELOPMENT_STATUS.md](../../DEVELOPMENT_STATUS.md)。以下为自有系统 API 设计，不是任何供应商或平台的真实接口。Phase 1 起由 FastAPI 生成 OpenAPI 3.1，并通过契约测试与前端类型生成保持一致。
 
 ## 1. 通用约定
 

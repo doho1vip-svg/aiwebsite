@@ -1,0 +1,21 @@
+{
+  "name": "smart-commerce",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@11.25.0",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @northline/web dev",
+    "build": "pnpm --filter @northline/web build",
+    "start": "pnpm --filter @northline/web start",
+    "typecheck": "pnpm --filter @northline/web typecheck",
+    "test": "pnpm --filter @northline/web test",
+    "test:e2e": "pnpm --filter @northline/web test:e2e",
+    "dev:api": "node scripts/run-python.mjs -m uvicorn app.main:app --reload --host 0.0.0.0 --port 8000",
+    "test:api": "node scripts/run-python.mjs -m pytest services/api/tests -q",
+    "test:all": "pnpm typecheck && pnpm test && pnpm test:api && pnpm test:docs",
+    "test:docs": "node scripts/check-docs.mjs"
+  }
+}
