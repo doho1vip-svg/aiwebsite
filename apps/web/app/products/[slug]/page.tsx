@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { AddToCart } from "@/components/add-to-cart";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { ProductArt } from "@/components/product-art";
-import { ProductVisual } from "@/components/product-visual";
+import { ProductGallery } from "@/components/product-gallery";
 import { ProductGrid } from "@/components/product-grid";
 import { SectionHeading } from "@/components/section-heading";
 import { JsonLd, breadcrumbSchema, productSchema } from "@/lib/json-ld";
@@ -42,6 +42,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
   if (!product) notFound();
   const preview = product.dobaPreview;
   const photo = preview?.approvedPhoto;
+  const photos = photo ? [...new Set([photo.src, ...(photo.gallery ?? [])])] : [];
 
   const category = getCategory(product.category);
   const categoryPath = category ? getCategoryPath(category) : [];
@@ -68,16 +69,14 @@ export default async function ProductPage({ params }: ProductPageProps) {
         <Breadcrumbs items={breadcrumbs} />
         <div className="pdp">
           <div className="pdp-grid">
-            <div className="pdp-gallery">
-              {preview ? (
-                <ProductVisual art={product.art} alt={product.imageAlt} photo={photo && { src: photo.src, alt: product.name }} detail />
-              ) : (
-                <>
-                  <ProductArt art={product.art} alt={product.imageAlt} />
-                  <p className="pdp-gallery-note">Original illustrative artwork for this synthetic demo. It is not a photograph of a real product.</p>
-                </>
-              )}
-            </div>
+            {preview ? (
+              <ProductGallery photos={photos} productName={product.name} art={product.art} alt={product.imageAlt} />
+            ) : (
+              <div className="pdp-gallery">
+                <ProductArt art={product.art} alt={product.imageAlt} />
+                <p className="pdp-gallery-note">Original illustrative artwork for this synthetic demo. It is not a photograph of a real product.</p>
+              </div>
+            )}
 
             <div className="pdp-info">
               <div className="pdp-kicker">

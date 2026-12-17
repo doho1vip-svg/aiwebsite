@@ -32,6 +32,7 @@ export type ProductVariant = {
 const dobaPhotoSchema = z.object({
   src: z.string(),
   rightsSource: z.enum(["doba_api", "doba_export", "supplier_permission"]),
+  gallery: z.array(z.url({ protocol: /^https$/ })).optional(),
 }).optional();
 
 type DobaPreviewItem = Omit<(typeof dobaPreviewItems)[number], "approvedPhoto"> & {

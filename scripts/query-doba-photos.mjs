@@ -1,5 +1,5 @@
 import { createPrivateKey, sign } from "node:crypto";
-import { readFile } from "node:fs/promises";
+import { readFile, rename, writeFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 
 const detailEndpoint = "https://openapi.doba.com/api/goods/doba/spu/detail";
@@ -81,16 +81,45 @@ export async function queryDobaPhotos(itemNumbers, { appKey, privateKey, request
 
 async function main() {
   const input = process.argv.slice(2);
-  const catalog = JSON.parse(await readFile(new URL("../data/demo/doba-camping-preview.json", import.meta.url), "utf8"));
+  const buildGallery = input.length === 1 && input[0] === "--render-gallery";
+  if (buildGallery && (process.env.RENDER !== "true" ||
+      process.env.RENDER_GIT_REPO_SLUG !== "doho1vip-svg/aiwebsite" ||
+      process.env.RENDER_GIT_BRANCH !== "main")) return;
+
+  const catalogFile = new URL("../data/demo/doba-camping-preview.json", import.meta.url);
+  const catalog = JSON.parse(await readFile(catalogFile, "utf8"));
   const allowed = catalog.filter((item) => item.shipFrom === "US").map((item) => item.itemNumber);
-  const ids = input[0] === "--all" && input.length === 1 ? allowed : input;
+  const ids = buildGallery || (input[0] === "--all" && input.length === 1) ? allowed : input;
   if (ids.length === 0 || ids.some((itemNumber) => !allowed.includes(itemNumber))) {
     throw new Error("Pass a Doba Item No. from the US camping preview, or pass --all.");
   }
-  const photos = await queryDobaPhotos(ids, {
-    appKey: process.env.DOBA_APP_KEY,
-    privateKey: process.env.DOBA_PRIVATE_KEY?.trim() || process.env.DOBA_PRIVATE_KEY_BASE64,
-  });
+  let photos;
+  try {
+    photos = await queryDobaPhotos(ids, {
+      appKey: process.env.DOBA_APP_KEY,
+      privateKey: process.env.DOBA_PRIVATE_KEY?.trim() || process.env.DOBA_PRIVATE_KEY_BASE64,
+    });
+  } catch (error) {
+    if (!buildGallery) throw error;
+    process.stderr.write(`[Doba gallery] ${error.message}\n`);
+    return;
+  }
+  if (buildGallery) {
+    const byItem = new Map(photos.map((result) => [result.itemNumber, result]));
+    for (const item of catalog) {
+      const photo = item.approvedPhoto;
+      const result = byItem.get(item.itemNumber);
+      if (photo && result?.photoUrls.includes(photo.src)) {
+        const morePhotos = result.photoUrls.filter((src) => src !== photo.src);
+        if (morePhotos.length > 0) photo.gallery = morePhotos;
+      }
+      process.stdout.write(`[Doba gallery] ${item.itemNumber} ${photo?.gallery?.length ?? 0} additional photos\n`);
+    }
+    const output = new URL(`./doba-gallery-${process.pid}.tmp`, catalogFile);
+    await writeFile(output, `${JSON.stringify(catalog, null, 2)}\n`, { flag: "wx" });
+    await rename(output, catalogFile);
+    return;
+  }
   process.stdout.write(`${JSON.stringify(photos, null, 2)}\n`);
 }
 
