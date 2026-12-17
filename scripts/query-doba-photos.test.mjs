@@ -63,6 +63,20 @@ test("does not return photos when matching variants are ambiguous", async () => 
   assert.deepEqual(result, [{ itemNumber: chair, status: "ambiguous_match", photoUrls: [] }]);
 });
 
+test("accepts Base64 of DER and PEM private keys", async () => {
+  for (const privateKey of [
+    keys.privateKey.export({ type: "pkcs8", format: "der" }).toString("base64"),
+    Buffer.from(credentials.privateKey).toString("base64"),
+  ]) {
+    const result = await queryDobaPhotos([chair], {
+      ...credentials,
+      privateKey,
+      request: async () => mockResponse([]),
+    });
+    assert.equal(result[0].status, "no_us_match");
+  }
+});
+
 test("does not echo a rejected supplier response", async () => {
   await assert.rejects(queryDobaPhotos([chair], {
     ...credentials,
@@ -73,5 +87,5 @@ test("does not echo a rejected supplier response", async () => {
 test("fails before making a request when credentials are absent", async () => {
   await assert.rejects(queryDobaPhotos([chair], {
     request: async () => assert.fail("unexpected network request"),
-  }), /DOBA_APP_KEY and DOBA_PRIVATE_KEY/);
+  }), /DOBA_APP_KEY and either DOBA_PRIVATE_KEY or DOBA_PRIVATE_KEY_BASE64/);
 });

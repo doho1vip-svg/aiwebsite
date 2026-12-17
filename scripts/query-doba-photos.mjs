@@ -10,18 +10,19 @@ export async function queryDobaPhotos(itemNumbers, { appKey, privateKey, request
     throw new Error("Provide 1 to 20 Doba Item Nos.");
   }
   if (!appKey?.trim() || !privateKey?.trim()) {
-    throw new Error("Set DOBA_APP_KEY and DOBA_PRIVATE_KEY in the server environment.");
+    throw new Error("Set DOBA_APP_KEY and either DOBA_PRIVATE_KEY or DOBA_PRIVATE_KEY_BASE64 in the server environment.");
   }
 
   let key;
   try {
-    const value = privateKey.trim();
-    key = value.startsWith("-----BEGIN")
-      ? createPrivateKey(value.replaceAll("\\n", "\n"))
-      : createPrivateKey({ key: Buffer.from(value, "base64"), format: "der", type: "pkcs8" });
+    const value = privateKey.trim().replaceAll("\\n", "\n");
+    const decoded = Buffer.from(value, value.startsWith("-----BEGIN") ? "utf8" : "base64");
+    key = decoded.toString("ascii", 0, 10) === "-----BEGIN"
+      ? createPrivateKey(decoded)
+      : createPrivateKey({ key: decoded, format: "der", type: "pkcs8" });
     if (key.asymmetricKeyType !== "rsa") throw new Error();
   } catch {
-    throw new Error("DOBA_PRIVATE_KEY must contain a valid RSA private key.");
+    throw new Error("The Doba private key must contain valid RSA key material.");
   }
 
   const timestamp = String(now());
@@ -96,7 +97,7 @@ async function main() {
   try {
     photos = await queryDobaPhotos(ids, {
       appKey: process.env.DOBA_APP_KEY,
-      privateKey: process.env.DOBA_PRIVATE_KEY,
+      privateKey: process.env.DOBA_PRIVATE_KEY?.trim() || process.env.DOBA_PRIVATE_KEY_BASE64,
     });
   } catch (error) {
     if (!isRenderProbe) throw error;

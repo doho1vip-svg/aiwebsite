@@ -15,6 +15,7 @@
 - Render 配置预留 `DOBA_APP_KEY` 与 `DOBA_PRIVATE_KEY`，健康接口不报告凭证状态。用户已在 Render 保存凭证。对照 [Doba Query SPU Detail](https://open.doba.com/apidoc/retailer/interface/571)，新增只读脚本 `node scripts/query-doba-photos.mjs D01027R32W6`，验证单款后可用 `--all` 查询全部 7 款。
 - 脚本按 `children[].stocks[]` 中的准确商品编号和美国仓地区匹配 `skuPicList`，输出待审核的图片链接。缺失、重复匹配或链接不符合要求时跳过。脚本不改写商品目录。使用 Mock 执行了 4 项契约测试，覆盖签名、匹配、异常和凭证缺失，全部通过。当前还未在有凭证的 Render 环境执行，真实 API 和原图仍待验证。
 - Render 的 `doho1vip-svg/aiwebsite` 主分支构建在编译前最多执行一次双人露营椅查询。结果留在构建日志，查询失败时商城仍可构建。审核完成后可以设置 `DOBA_PHOTO_PROBE_ENABLED=false` 停止后续部署中的检查。
+- 首次 Render 构建日志显示私钥变量名不匹配。现已支持服务已有的 `DOBA_PRIVATE_KEY_BASE64`。签名测试覆盖 PEM 以及以 Base64 保存的 DER 或 PEM。
 
 ## 当前阶段
 
