@@ -39,3 +39,19 @@ export const checkoutSchema = z
   .strict();
 
 export type CheckoutInput = z.infer<typeof checkoutSchema>;
+
+export type DobaSimulation = {
+  mode: "mock";
+  items: { item_number: string; quantity: number; ship_from: "US" }[];
+  stages: string[];
+};
+
+export type MockCheckoutResult = {
+  order_number: string;
+  mode: "mock";
+  amounts: { subtotal: string; shipping: null; tax: null; total: null; currency: string };
+  payment_status: "not_charged";
+  fulfillment_status: "not_submitted";
+  persistence: "memory_only";
+  doba_simulation?: DobaSimulation;
+};

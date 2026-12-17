@@ -11,12 +11,13 @@ import {
 
 describe("demo catalog", () => {
   it("contains internally consistent synthetic products and unique SKUs", () => {
-    expect(products.length).toBe(12);
+    const synthetic = products.filter((product) => !product.dobaPreview);
+    expect(synthetic).toHaveLength(12);
     const skus = new Set<string>();
     for (const product of products) {
       expect(product.price).toMatch(/^\d+\.\d{2}$/);
       expect(product.name.length).toBeGreaterThan(3);
-      expect(product.faqs.length).toBeGreaterThan(0);
+      if (!product.dobaPreview) expect(product.faqs.length).toBeGreaterThan(0);
       expect(product.specs.length).toBeGreaterThan(0);
       expect(product.limitations.length).toBeGreaterThan(0);
       expect(categories.some((category) => category.slug === product.category)).toBe(true);
@@ -25,6 +26,16 @@ describe("demo catalog", () => {
         skus.add(variant.sku);
       }
     }
+  });
+
+  it("includes only US-sourced candidates in the camping preview and preserves unknown delivery", () => {
+    const candidates = getCategoryProducts("camping-hiking");
+    expect(candidates).toHaveLength(7);
+    expect(candidates.every(({ dobaPreview, price, variants }) =>
+      dobaPreview?.shipFrom === "US" && price === "10.00" &&
+      variants[0].sku === `DEMO-DOBA-${dobaPreview.itemNumber}`,
+    )).toBe(true);
+    expect(getProduct("doba-d01027hzvkg")?.dobaPreview?.deliveryDays).toBeNull();
   });
 
   it("formats USD prices with cents", () => {

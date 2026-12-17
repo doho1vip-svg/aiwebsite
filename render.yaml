@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: northline-market
+    runtime: node
+    plan: free
+    region: oregon
+    branch: main
+    autoDeploy: true
+    buildCommand: corepack enable && pnpm install --frozen-lockfile && pnpm build
+    startCommand: pnpm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: INDEXING_ENABLED
+        value: "false"
+      - key: ALLOW_MOCK_CHECKOUT
+        value: "true"
+      - key: DOBA_APP_KEY
+        sync: false
+      - key: DOBA_PRIVATE_KEY
+        sync: false

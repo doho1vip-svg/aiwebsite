@@ -17,6 +17,7 @@ export function GET(request: NextRequest) {
         price: product.price,
         currency: dataset.currency,
         variants: product.variants,
+        ...(product.dobaPreview ? { kind: "doba_preview", price_kind: "test", ship_from: product.dobaPreview.shipFrom } : {}),
       })),
       meta: { request_id: requestId, count: products.length, dataset: dataset.id, kind: dataset.kind, notice: dataset.notice },
     },

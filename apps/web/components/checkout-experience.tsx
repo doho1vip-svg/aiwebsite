@@ -3,18 +3,10 @@
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { formatPrice, getProductBySku } from "@/lib/catalog";
-import { checkoutSchema } from "@/lib/checkout";
+import { checkoutSchema, type MockCheckoutResult } from "@/lib/checkout";
 import { calculateLineTotal } from "@/lib/cart";
 import { useCart } from "@/components/cart-provider";
 import { CheckIcon } from "@/components/icons";
-
-type MockResult = {
-  order_number: string;
-  mode: "mock";
-  amounts: { subtotal: string; shipping: string | null; tax: string | null; total: string | null; currency: string };
-  payment_status: "not_charged";
-  fulfillment_status: "not_submitted";
-};
 
 const initialForm = {
   email: "",
@@ -33,7 +25,7 @@ export function CheckoutExperience() {
   const [acknowledged, setAcknowledged] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [result, setResult] = useState<MockResult | null>(null);
+  const [result, setResult] = useState<MockCheckoutResult | null>(null);
   const idempotencyKey = useRef<string | null>(null);
 
   const update = (field: keyof typeof initialForm, value: string) => {
@@ -50,6 +42,15 @@ export function CheckoutExperience() {
         <p>Your demonstration order reference is:</p>
         <span className="order-number">{result.order_number}</span>
         <p style={{ marginTop: 18 }}>Demo merchandise subtotal: <strong>{formatPrice(result.amounts.subtotal)} {result.amounts.currency}</strong>. Shipping, tax and final total are not calculated.</p>
+        {result.doba_simulation && (
+          <section className="notice-box" style={{ marginTop: 18, textAlign: "left" }} aria-labelledby="doba-simulation">
+            <h2 id="doba-simulation">Doba fulfillment simulation</h2>
+            <p>US ship-from items: {result.doba_simulation.items.map((item) => `${item.item_number} × ${item.quantity}`).join(", ")}</p>
+            <ol>
+              {result.doba_simulation.stages.map((stage) => <li key={stage}>{stage}</li>)}
+            </ol>
+          </section>
+        )}
         <p style={{ marginTop: 18 }}>This record is stored only in temporary server memory and will disappear when the development server restarts.</p>
         <div style={{ display: "flex", gap: 12, justifyContent: "center", flexWrap: "wrap", marginTop: 26 }}>
           <Link href="/search" className="button button-primary">Continue browsing</Link>
@@ -108,7 +109,7 @@ export function CheckoutExperience() {
               },
               body: JSON.stringify(parsed.data),
             });
-            const body = await response.json() as { data?: MockResult; detail?: string; errors?: { message: string }[] };
+            const body = await response.json() as { data?: MockCheckoutResult; detail?: string; errors?: { message: string }[] };
             if (!response.ok) {
               setError(body.errors?.[0]?.message ?? body.detail ?? "Mock checkout failed. Please try again.");
               return;

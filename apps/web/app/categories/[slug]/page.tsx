@@ -65,7 +65,9 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
             <SortLinks basePath={`/categories/${category.slug}`} current={sort} />
           </div>
           <ProductGrid products={products} emptyMessage="This demo category does not have products yet." />
-          <p className="fact-note">All items on this page are synthetic examples. Prices, specifications and delivery information are illustrative and no stock is available.</p>
+          <p className="fact-note">{products.some((product) => product.dobaPreview)
+            ? "Doba listings provide the ship-from country. Live stock and shipping by ZIP code are pending verification."
+            : "All items on this page are synthetic examples. Prices, specifications and delivery information are illustrative and no stock is available."}</p>
         </div>
       </div>
     </>

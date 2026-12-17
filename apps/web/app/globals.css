@@ -125,6 +125,7 @@ button { cursor: pointer; }
 .product-card:hover { transform: translateY(-4px); box-shadow: var(--shadow); }
 .product-card-art { display: block; position: relative; border-bottom: 1px solid var(--line); }
 .product-card-art svg { width: 100%; aspect-ratio: 1.25; }
+.supplier-product-photo { display: block; width: 100%; height: auto; aspect-ratio: 1.25; object-fit: contain; background: #fff; }
 .sample-badge { position: absolute; top: 12px; left: 12px; padding: 4px 9px; border-radius: 999px; background: rgba(255,253,248,.92); color: var(--muted); border: 1px solid var(--line); font-size: .62rem; font-weight: 750; text-transform: uppercase; letter-spacing: .08em; }
 .product-card-body { padding: 19px 19px 17px; }
 .product-card-category { margin-bottom: 6px; color: var(--muted); font-size: .67rem; text-transform: uppercase; letter-spacing: .1em; }
@@ -192,7 +193,7 @@ button { cursor: pointer; }
 .pdp { padding: 24px 0 80px; }
 .pdp-grid { display: grid; grid-template-columns: 1.08fr .92fr; gap: 56px; align-items: start; }
 .pdp-gallery { position: sticky; top: 112px; }
-.pdp-gallery > svg { width: 100%; border-radius: 24px; border: 1px solid var(--line); }
+.pdp-gallery > :is(svg, img) { width: 100%; border-radius: 24px; border: 1px solid var(--line); }
 .pdp-gallery-note { margin: 12px 4px 0; color: var(--muted); font-size: .72rem; }
 .pdp-info { padding-top: 12px; }
 .pdp-kicker { display: flex; gap: 10px; align-items: center; color: var(--clay-dark); font-size: .7rem; text-transform: uppercase; letter-spacing: .1em; font-weight: 750; }

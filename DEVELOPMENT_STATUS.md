@@ -1,6 +1,18 @@
 # 开发状态
 
-更新时间：2026-12-16（Asia/Shanghai）
+更新时间：2026-12-17（Asia/Shanghai）
+
+## Doba 美国发货试点
+
+- 在 Next.js 的 Camping & Hiking 类目加入 7 条 Doba 商品预览。逐条记录公开商品链接、商品编号、供应商、美国发货字段及公开页面的处理和配送时效。缺失的配送时效记录为 `null`。商品使用通用占位图，实拍图和独立站使用权待审核。
+- 第一批通过本地 JSON 快照导入，继续使用现有搜索、详情页、购物车和 Mock Checkout。每件统一使用 USD 10.00 测试价。Doba 商品编号与测试 SKU 分开保存。FastAPI 仍提供原有合成数据契约。
+- 类目卡片与商品详情已支持同一张审核通过的主图。收到授权素材后按 Doba 商品编号在 `data/demo/doba-camping-preview.json` 填写 `approvedPhoto`，记录图片地址与授权来源。图片缺失或无法加载时使用占位图。当前 7 款均未收到授权素材。
+- 主图改动验证了占位图页面可访问，TypeScript、生产构建、Vitest 15/15 和 Chrome Playwright 8/8 均通过。真实图片加载待素材到位后验证。
+- 演示订单生成后，回执展示关联的 Doba 商品编号及模拟交接、发货和送达步骤。实际履约字段保持 `not_submitted`。幂等重放、订单仅存内存、未知运费与税费等规则沿用现有实现。Doba 预览保留 noindex，未加入商品结构化数据、Sitemap 和 `llms.txt`。
+- 实际验证包括 TypeScript 检查通过、Vitest 15/15、FastAPI 契约测试 6/6、Chrome Playwright 8/8、Next.js 生产构建通过并生成 43 个静态页面、文档本地链接检查通过。Playwright 验证了类目、详情、美国发货标记、测试价格、模拟订单、履约回执和清空购物车。
+- 待验证 Doba 正式导出或授权 API、变体 SKU、实时售价与库存、目的地运费、供应商和平台限制、素材权利、真实支付、采购、物流状态和退货。Render 部署及生产测试尚未验证。
+- 后续正式商品数据可使用 [Doba 官方商品导出](https://www.doba.com/help/detail/KRCebcveDoVQ) 或 [Retailer API](https://open.doba.com/)，按 [Doba 条款](https://www.doba.com/site/terms) 核对素材与转售限制。
+- Render 配置已预留 `DOBA_APP_KEY` 与 `DOBA_PRIVATE_KEY`，仅由服务端环境变量提供。健康接口不报告凭证状态。下一步需要核对 Query SPU Detail 的完整请求和图片响应字段，再按已授权商品执行只读联调。当前未调用真实 Doba 接口或部署 Render。
 
 ## 当前阶段
 
@@ -88,7 +100,7 @@
 已完成 [Amazon 商品数据接入调研](docs/research/amazon-data-access-2026-12-16.md)（2026-12-16）。结论：Creators API 面向已审核的 Amazon Associates 联盟导购，SP-API 面向授权 Sellers/Vendors；二者都不是可任意搬运图文到独立站自营的公共免费货源。等待用户确认“Amazon 联盟跳转”还是“独立站自营/代发”，在授权和正式凭证到位前不实现真实接入。
 ## 阻碍与需要用户提供
 
-1. 是否能提供 **100 个真实商品**及合规的图片、文案、品牌/认证素材授权；当前只有 12 个合成商品。
+1. 是否能提供 **100 个真实商品**及合规的图片、文案、品牌/认证素材授权。当前有 12 个合成商品和 7 个待完成商业审核的 Doba 商品预览。
 2. 供应商名单、正式 API 文档、账号授权、代发/退货条款和真实报价；没有则继续使用人工/CSV，不能虚构接入。
 3. 美国经营主体、支付服务商、税务、客服与退货地址方案。
 4. 域名、品牌视觉偏好、AI 模型预算，以及是否允许把商品事实发送给所选模型。

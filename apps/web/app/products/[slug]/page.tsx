@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { AddToCart } from "@/components/add-to-cart";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { ProductArt } from "@/components/product-art";
+import { ProductVisual } from "@/components/product-visual";
 import { ProductGrid } from "@/components/product-grid";
 import { SectionHeading } from "@/components/section-heading";
 import { JsonLd, breadcrumbSchema, productSchema } from "@/lib/json-ld";
@@ -31,7 +32,7 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
     title: product.name,
     description: product.shortDescription,
     path: `/products/${product.slug}`,
-    images: [`/api/demo-art/${product.slug}`],
+    images: product.dobaPreview ? undefined : [`/api/demo-art/${product.slug}`],
   });
 }
 
@@ -39,6 +40,8 @@ export default async function ProductPage({ params }: ProductPageProps) {
   const { slug } = await params;
   const product = getProduct(slug);
   if (!product) notFound();
+  const preview = product.dobaPreview;
+  const photo = preview?.approvedPhoto;
 
   const category = getCategory(product.category);
   const categoryPath = category ? getCategoryPath(category) : [];
@@ -47,6 +50,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
     ...categoryPath.map((item) => ({ name: item.name, path: `/categories/${item.slug}` })),
     { name: product.name },
   ];
+  const breadcrumbData = breadcrumbSchema([{ name: "Home", path: "/" }, ...breadcrumbs]);
   const faqSchema = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
@@ -59,26 +63,32 @@ export default async function ProductPage({ params }: ProductPageProps) {
 
   return (
     <>
-      <JsonLd data={[productSchema(product, category), breadcrumbSchema([{ name: "Home", path: "/" }, ...breadcrumbs]), faqSchema]} />
+      <JsonLd data={preview ? breadcrumbData : [productSchema(product, category), breadcrumbData, faqSchema]} />
       <div className="container">
         <Breadcrumbs items={breadcrumbs} />
         <div className="pdp">
           <div className="pdp-grid">
             <div className="pdp-gallery">
-              <ProductArt art={product.art} alt={product.imageAlt} />
-              <p className="pdp-gallery-note">Original illustrative artwork for this synthetic demo. It is not a photograph of a real product.</p>
+              {preview ? (
+                <ProductVisual art={product.art} alt={product.imageAlt} photo={photo && { src: photo.src, alt: product.name }} detail />
+              ) : (
+                <>
+                  <ProductArt art={product.art} alt={product.imageAlt} />
+                  <p className="pdp-gallery-note">Original illustrative artwork for this synthetic demo. It is not a photograph of a real product.</p>
+                </>
+              )}
             </div>
 
             <div className="pdp-info">
               <div className="pdp-kicker">
-                <span>Sample product</span>
+                <span>{preview ? "Doba preview" : "Sample product"}</span>
                 {category ? <span>· <Link href={`/categories/${category.slug}`}>{category.name}</Link></span> : null}
               </div>
               <h1>{product.name}</h1>
               <p className="pdp-short">{product.shortDescription}</p>
               <div className="pdp-price">
                 <strong>{formatPrice(product.price)}</strong>
-                <span>Illustrative USD price · not a real offer</span>
+                <span>{preview ? "Test checkout price · USD" : "Illustrative USD price · not a real offer"}</span>
               </div>
               <p className="pdp-summary">{product.summary}</p>
 
@@ -86,8 +96,11 @@ export default async function ProductPage({ params }: ProductPageProps) {
 
               <div className="demo-shipping">
                 <div>
-                  <strong>Delivery example: {product.demoShippingDays}</strong>
-                  <span>Not a delivery promise. Real ETA requires verified warehouse, inventory and address data.</span>
+                  <strong>{preview ? "Listed ship-from: United States" : `Delivery example: ${product.demoShippingDays}`}</strong>
+                  <span>{preview
+                    ? `Doba lists ${preview.processingBusinessDays} business days for processing. ${preview.deliveryDays ? `Estimated delivery: ${preview.deliveryDays}.` : "Delivery estimate unavailable."}`
+                    : "Not a delivery promise. Real ETA requires verified warehouse, inventory and address data."}</span>
+                  {preview ? <Link href={preview.sourceUrl} className="text-link">View source on Doba</Link> : null}
                 </div>
               </div>
             </div>
@@ -95,26 +108,26 @@ export default async function ProductPage({ params }: ProductPageProps) {
 
           <div className="pdp-section-grid">
             <div className="pdp-content">
-              <section aria-labelledby="key-features">
+              {product.features.length > 0 && <section aria-labelledby="key-features">
                 <h2 id="key-features">What stands out</h2>
                 <ul className="feature-list">
                   {product.features.map((feature) => <li key={feature}>{feature}</li>)}
                 </ul>
-              </section>
+              </section>}
 
-              <section aria-labelledby="use-cases">
+              {product.useCases.length > 0 && <section aria-labelledby="use-cases">
                 <h2 id="use-cases">Where it fits</h2>
                 <ul className="check-list">
                   {product.useCases.map((useCase) => <li key={useCase}>{useCase}</li>)}
                 </ul>
-              </section>
+              </section>}
 
-              <section aria-labelledby="package-contents">
+              {product.includes.length > 0 && <section aria-labelledby="package-contents">
                 <h2 id="package-contents">What is included</h2>
                 <ul className="check-list">
                   {product.includes.map((item) => <li key={item}>{item}</li>)}
                 </ul>
-              </section>
+              </section>}
 
               <section aria-labelledby="limitations">
                 <h2 id="limitations">Limitations to know</h2>
@@ -123,7 +136,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
                 </ul>
               </section>
 
-              <section aria-labelledby="product-faqs">
+              {product.faqs.length > 0 && <section aria-labelledby="product-faqs">
                 <h2 id="product-faqs">Questions about this sample</h2>
                 {product.faqs.map((faq) => (
                   <div className="faq-item" key={faq.question}>
@@ -131,7 +144,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
                     <p>{faq.answer}</p>
                   </div>
                 ))}
-              </section>
+              </section>}
             </div>
 
             <aside>
@@ -152,11 +165,11 @@ export default async function ProductPage({ params }: ProductPageProps) {
                   </tbody>
                 </table>
               </section>
-              <p className="fact-note" style={{ marginTop: 22 }}>
+              {preview ? null : <p className="fact-note" style={{ marginTop: 22 }}>
                 <strong>Data status: synthetic demo.</strong><br />
                 These values have not been verified against a manufacturer, supplier or physical sample.
                 The production content engine requires a fact ID, source, verification time and approval before publication.
-              </p>
+              </p>}
             </aside>
           </div>
         </div>

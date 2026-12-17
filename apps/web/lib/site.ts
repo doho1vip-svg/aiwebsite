@@ -6,7 +6,7 @@ export const siteConfig = {
   name: process.env.NEXT_PUBLIC_SITE_NAME?.trim() || "Northline Market",
   description:
     "A clearer way to compare everyday essentials: detailed specifications, useful buying guidance and honest limitations.",
-  url: (process.env.NEXT_PUBLIC_SITE_URL?.trim() || fallbackSiteUrl).replace(/\/$/, ""),
+  url: (process.env.NEXT_PUBLIC_SITE_URL?.trim() || process.env.RENDER_EXTERNAL_URL?.trim() || fallbackSiteUrl).replace(/\/$/, ""),
   locale: "en-US",
   indexingEnabled: process.env.INDEXING_ENABLED === "true" && !isDemoData(),
   datasetId: dataset.id,

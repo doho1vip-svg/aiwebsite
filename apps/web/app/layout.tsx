@@ -40,7 +40,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <a className="skip-link" href="#main-content">Skip to main content</a>
         <div className="preview-bar">
           <div className="container preview-bar-inner">
-            <p><strong>Development preview</strong> · Synthetic products & illustrative prices · Mock checkout only</p>
+            <p><strong>Development preview</strong> · Test prices · Mock checkout only</p>
             <a href="/about">What this means</a>
           </div>
         </div>

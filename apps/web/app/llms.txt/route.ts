@@ -4,6 +4,7 @@ import { absoluteUrl, siteConfig } from "@/lib/site";
 
 export function GET() {
   const productLines = products
+    .filter((product) => !product.dobaPreview)
     .map((product) => `- [${product.name}](${absoluteUrl(`/products/${product.slug}`)}): ${product.shortDescription}`)
     .join("\n");
   const guideLines = guides

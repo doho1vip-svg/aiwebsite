@@ -12,5 +12,8 @@ export async function GET(_request: NextRequest, context: RouteContext) {
       { status: 404 },
     );
   }
-  return NextResponse.json({ data: product, meta: { kind: "synthetic_demo" } });
+  return NextResponse.json({
+    data: product,
+    meta: product.dobaPreview ? { kind: "doba_preview", price_kind: "test" } : { kind: "synthetic_demo" },
+  });
 }

@@ -1,5 +1,6 @@
 import Decimal from "decimal.js";
 import rawCatalog from "../../../data/demo/catalog.json";
+import dobaPreviewItems from "../../../data/demo/doba-camping-preview.json";
 
 export type DatasetInfo = {
   id: string;
@@ -27,6 +28,10 @@ export type ProductVariant = {
   attributes: Record<string, string>;
 };
 
+type DobaPreviewItem = (typeof dobaPreviewItems)[number] & {
+  approvedPhoto?: { src: string; rightsSource: "doba_export" | "supplier_permission" };
+};
+
 export type Product = {
   id: string;
   slug: string;
@@ -45,6 +50,7 @@ export type Product = {
   variants: ProductVariant[];
   imageAlt: string;
   demoShippingDays: string;
+  dobaPreview?: DobaPreviewItem;
 };
 
 type CatalogFile = {
@@ -56,8 +62,46 @@ type CatalogFile = {
 const catalog = rawCatalog as CatalogFile;
 
 export const dataset = catalog.dataset;
-export const categories = catalog.categories;
-export const products = catalog.products;
+export const dobaPreviewCategory = "camping-hiking";
+const dobaProducts = dobaPreviewItems
+  .filter((item) => item.shipFrom === "US")
+  .map((item): Product => ({
+    id: `doba-preview-${item.itemNumber}`,
+    slug: `doba-${item.itemNumber.toLowerCase()}`,
+    name: item.name,
+    category: dobaPreviewCategory,
+    art: "supplier-preview",
+    price: "10.00",
+    shortDescription: "Doba lists this item as shipping from the United States.",
+    summary: "This supplier preview is available for test checkout. Confirm price, stock and delivery eligibility before sale.",
+    features: [],
+    specs: [
+      { label: "Supplier on Doba", value: item.supplier },
+      { label: "Doba item number", value: item.itemNumber },
+      { label: "Listed ship-from country", value: "United States" },
+    ],
+    includes: [],
+    useCases: [],
+    limitations: ["Live inventory, wholesale cost and destination-specific shipping are pending verification."],
+    faqs: [],
+    variants: [{ sku: `DEMO-DOBA-${item.itemNumber}`, label: "Test selection", attributes: {} }],
+    imageAlt: "Placeholder for supplier product photography",
+    demoShippingDays: item.deliveryDays ?? "Unavailable",
+    dobaPreview: item,
+  }));
+
+export const categories: Category[] = [
+  ...catalog.categories,
+  {
+    slug: dobaPreviewCategory,
+    parent: "garden-outdoor",
+    name: "Camping & Hiking",
+    description: "Browse Doba candidates listed as shipping from the United States and try mock checkout.",
+    art: "supplier-preview",
+    sortOrder: 1,
+  },
+];
+export const products = [...catalog.products, ...dobaProducts];
 
 export function formatPrice(amount: string | number, currency = dataset.currency): string {
   return new Intl.NumberFormat("en-US", {

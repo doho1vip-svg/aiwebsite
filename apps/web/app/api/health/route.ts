@@ -7,6 +7,10 @@ export function GET() {
     service: "northline-web",
     mode: "development-demo",
     dataset: dataset.id,
-    checks: { catalog: "loaded", database: "not_configured", payments: "mock_only" },
+    checks: {
+      catalog: "loaded",
+      database: "not_configured",
+      payments: "mock_only",
+    },
   });
 }

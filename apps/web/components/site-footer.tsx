@@ -22,7 +22,7 @@ export function SiteFooter() {
             <span className="brand-name">NORTHLINE<span>MARKET</span></span>
           </Link>
           <p>Everyday goods presented with clearer facts, useful context and fewer surprises.</p>
-          <span className="footer-dataset">Dataset: {dataset.id} · Synthetic demo</span>
+          <span className="footer-dataset">Demo catalog · {dataset.id}</span>
         </div>
         <div>
           <h2>Shop</h2>

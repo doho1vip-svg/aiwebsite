@@ -84,7 +84,7 @@ export default async function ComparePage({ searchParams }: ComparePageProps) {
           </tbody>
         </table>
       </div>
-      <p className="fact-note" style={{ margin: "24px 0 80px" }}>All comparison values are synthetic and unverified. No match score, supplier equivalence or procurement eligibility is implied.</p>
+      <p className="fact-note" style={{ margin: "24px 0 80px" }}>Comparison uses preview data and test prices. Confirm supplier specifications and procurement eligibility before sale.</p>
     </div>
   );
 }

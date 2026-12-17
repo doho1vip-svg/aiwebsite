@@ -15,7 +15,7 @@ function escapeXml(value: string): string {
 export async function GET(_request: NextRequest, context: RouteContext) {
   const { slug } = await context.params;
   const product = getProduct(slug);
-  if (!product) return new Response("Not found", { status: 404 });
+  if (!product || product.dobaPreview) return new Response("Not found", { status: 404 });
 
   const name = escapeXml(product.name);
   const alt = escapeXml(product.imageAlt);

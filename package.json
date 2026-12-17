@@ -9,7 +9,7 @@
   "scripts": {
     "dev": "pnpm --filter @northline/web dev",
     "build": "pnpm --filter @northline/web build",
-    "start": "pnpm --filter @northline/web start",
+    "start": "node scripts/start-web.mjs",
     "typecheck": "pnpm --filter @northline/web typecheck",
     "test": "pnpm --filter @northline/web test",
     "test:e2e": "pnpm --filter @northline/web test:e2e",

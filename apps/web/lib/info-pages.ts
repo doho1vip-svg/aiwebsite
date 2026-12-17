@@ -27,9 +27,9 @@ export const infoPages: InfoPage[] = [
         ],
       },
       {
-        heading: "What is not real",
+        heading: "Catalog and checkout",
         paragraphs: [
-          "All products, prices, specifications, package contents, delivery estimates and SKUs are synthetic. There is no real inventory, supplier, customer review, certification, warranty or shipping offer.",
+          "The catalog includes synthetic samples and a Camping & Hiking preview based on public Doba listings. Doba previews show the listed shipping origin. All checkout prices and store SKUs are for testing.",
           "The cart stores line selections in your browser. Mock checkout validates a fictitious US address form and returns a demonstration order number. It does not charge a payment method, reserve stock or send an order to a supplier.",
         ],
       },
@@ -165,7 +165,7 @@ export const infoPages: InfoPage[] = [
     sections: [
       {
         heading: "Are these real products and prices?",
-        paragraphs: ["No. Every item, specification, price, SKU and delivery window in this preview is synthetic and marked as sample data."],
+        paragraphs: ["Doba previews refer to public supplier listings. The catalog also includes synthetic samples. All checkout prices are for testing."],
       },
       {
         heading: "Can I buy something?",
@@ -173,7 +173,7 @@ export const infoPages: InfoPage[] = [
       },
       {
         heading: "Why are there no customer reviews or ratings?",
-        paragraphs: ["The project only permits reviews from real, verified sources. Since this is a synthetic catalog, adding ratings or testimonials would be misleading."],
+        paragraphs: ["The project requires reviews from verified sources. This preview has no verified customer reviews."],
       },
       {
         heading: "Will these pages appear in Google or ChatGPT?",

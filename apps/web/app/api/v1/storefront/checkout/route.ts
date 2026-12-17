@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { checkoutSchema } from "@/lib/checkout";
+import { checkoutSchema, type DobaSimulation, type MockCheckoutResult } from "@/lib/checkout";
 import { cartSubtotal, resolveCartLines } from "@/lib/cart";
 import { dataset } from "@/lib/catalog";
 import { hashCheckoutInput, mockOrderStore } from "@/lib/mock-checkout-store";
@@ -73,7 +73,12 @@ export async function POST(request: NextRequest) {
   const now = new Date();
   const datePart = now.toISOString().slice(0, 10).replaceAll("-", "");
   const orderNumber = `DEMO-${datePart}-${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
-  const response = {
+  const dobaItems: DobaSimulation["items"] = resolved.flatMap(({ product, quantity }) =>
+    product.dobaPreview
+      ? [{ item_number: product.dobaPreview.itemNumber, quantity, ship_from: "US" }]
+      : [],
+  );
+  const response: { data: MockCheckoutResult; meta: { request_id: string; notice: string } } = {
     data: {
       order_number: orderNumber,
       mode: "mock",
@@ -87,6 +92,13 @@ export async function POST(request: NextRequest) {
       payment_status: "not_charged",
       fulfillment_status: "not_submitted",
       persistence: "memory_only",
+      ...(dobaItems.length > 0 ? {
+        doba_simulation: {
+          mode: "mock",
+          items: dobaItems,
+          stages: ["Order created", "Supplier handoff simulated", "Shipment simulated", "Delivery simulated"],
+        },
+      } : {}),
     },
     meta: { request_id: requestId, notice: dataset.notice },
   };

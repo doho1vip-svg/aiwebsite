@@ -3,7 +3,7 @@ import { ProductArt } from "@/components/product-art";
 import { ProductGrid } from "@/components/product-grid";
 import { SectionHeading } from "@/components/section-heading";
 import { ArrowIcon, CheckIcon } from "@/components/icons";
-import { formatPrice, getCategory, getCategoryProductCount, getProduct, getRootCategories, products } from "@/lib/catalog";
+import { formatPrice, getCategoryProductCount, getProduct, getRootCategories, products } from "@/lib/catalog";
 
 const guides = [
   {
@@ -47,9 +47,10 @@ export default function HomePage() {
               <input id="hero-q" name="q" type="search" placeholder="Try “cutting board”, “cable” or “packing”" />
               <button type="submit" className="button button-primary">Search</button>
             </form>
-            <p className="hero-search-note">Currently searching 12 synthetic sample products. Real catalog data is not connected.</p>
+            <p className="hero-search-note">Search synthetic samples and Doba camping previews.</p>
             <div className="hero-actions">
               <Link href="/search" className="button button-secondary">Browse all samples <ArrowIcon size={17} /></Link>
+              <Link href="/categories/camping-hiking" className="text-link">Camping &amp; Hiking</Link>
               <Link href="/guides" className="text-link">Read buying guides</Link>
             </div>
           </div>

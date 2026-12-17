@@ -33,28 +33,56 @@ test("search leads to a complete server-rendered product detail page", async ({ 
   expect(productJsonLd.some((text) => text.includes('"@type":"Product"'))).toBe(true);
 });
 
-test("mock checkout completes with fictitious data and clears the cart", async ({ page }) => {
-  await page.goto("/products/packing-cube-set");
-  await page.getByRole("button", { name: /Add sample to cart/ }).click();
-  const dialog = page.getByRole("dialog", { name: /Your selection/ });
-  await expect(dialog).toBeVisible();
-  await dialog.getByRole("link", { name: /Continue to mock checkout/ }).click();
-  await expect(page).toHaveURL(/\/checkout/);
+for (const demo of [
+  { name: "synthetic product", path: "/products/packing-cube-set" },
+  { name: "Doba preview", path: "/categories/camping-hiking", itemNumber: "D01027R32W6" },
+]) {
+  test(`${demo.name} completes mock checkout with fictitious data`, async ({ page }) => {
+    await page.goto(demo.path);
+    if (demo.itemNumber) {
+      await expect(page.locator(".product-card")).toHaveCount(7);
+      await page.getByRole("link", { name: "VEVOR Two-Person Camping Chair", exact: true }).click();
+      await expect(page.getByText("Listed ship-from: United States")).toBeVisible();
+      await expect(page.getByText("Test checkout price · USD")).toBeVisible();
+      await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+    }
+    await page.getByRole("button", { name: /Add sample to cart/ }).click();
+    const dialog = page.getByRole("dialog", { name: /Your selection/ });
+    await expect(dialog).toBeVisible();
+    await dialog.getByRole("link", { name: /Continue to mock checkout/ }).click();
+    await expect(page).toHaveURL(/\/checkout/);
 
-  await page.getByLabel("Email").fill("test@example.com");
-  await page.getByLabel("First name").fill("Test");
-  await page.getByLabel("Last name").fill("Person");
-  await page.getByLabel("Address line 1").fill("123 Example Street");
-  await page.getByLabel("City").fill("Los Angeles");
-  await page.getByLabel("State (2 letters)").fill("CA");
-  await page.getByLabel("ZIP code").fill("90001");
-  await page.getByRole("checkbox").check();
-  await page.getByRole("button", { name: "Complete mock checkout" }).click();
+    await page.getByLabel("Email").fill("test@example.com");
+    await page.getByLabel("First name").fill("Test");
+    await page.getByLabel("Last name").fill("Person");
+    await page.getByLabel("Address line 1").fill("123 Example Street");
+    await page.getByLabel("City").fill("Los Angeles");
+    await page.getByLabel("State (2 letters)").fill("CA");
+    await page.getByLabel("ZIP code").fill("90001");
+    await page.getByRole("checkbox").check();
+    const receipt = page.waitForResponse((response) => response.url().endsWith("/api/v1/storefront/checkout"));
+    await page.getByRole("button", { name: "Complete mock checkout" }).click();
 
-  await expect(page.getByRole("heading", { name: "Demo order created." })).toBeVisible();
-  await expect(page.getByText(/No payment was taken/)).toBeVisible();
-  await expect(page.locator(".order-number")).toHaveText(/^DEMO-\d{8}-[A-F0-9]{8}$/);
-});
+    await expect(page.getByRole("heading", { name: "Demo order created." })).toBeVisible();
+    await expect(page.getByText(/No payment was taken/)).toBeVisible();
+    await expect(page.locator(".order-number")).toHaveText(/^DEMO-\d{8}-[A-F0-9]{8}$/);
+    const { data } = await (await receipt).json();
+    expect(data).toMatchObject({ payment_status: "not_charged", fulfillment_status: "not_submitted" });
+    if (demo.itemNumber) {
+      expect(data.doba_simulation).toMatchObject({
+        mode: "mock",
+        items: [{ item_number: demo.itemNumber, quantity: 1, ship_from: "US" }],
+      });
+      expect(data.amounts).toMatchObject({ subtotal: "10.00", shipping: null, total: null });
+      await expect(page.getByRole("heading", { name: "Doba fulfillment simulation" })).toBeVisible();
+      await expect(page.getByText("Delivery simulated")).toBeVisible();
+    } else {
+      expect(data.doba_simulation).toBeUndefined();
+    }
+    await page.reload();
+    await expect(page.getByRole("heading", { name: "Your demo cart is empty" })).toBeVisible();
+  });
+}
 
 test("checkout API replays an idempotent response and rejects changed payload reuse", async ({ request }) => {
   const key = `e2e-${crypto.randomUUID()}`;
