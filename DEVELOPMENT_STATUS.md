@@ -12,7 +12,9 @@
 - 实际验证包括 TypeScript 检查通过、Vitest 15/15、FastAPI 契约测试 6/6、Chrome Playwright 8/8、Next.js 生产构建通过并生成 43 个静态页面、文档本地链接检查通过。Playwright 验证了类目、详情、美国发货标记、测试价格、模拟订单、履约回执和清空购物车。
 - 待验证 Doba 正式导出或授权 API、变体 SKU、实时售价与库存、目的地运费、供应商和平台限制、素材权利、真实支付、采购、物流状态和退货。Render 部署及生产测试尚未验证。
 - 后续正式商品数据可使用 [Doba 官方商品导出](https://www.doba.com/help/detail/KRCebcveDoVQ) 或 [Retailer API](https://open.doba.com/)，按 [Doba 条款](https://www.doba.com/site/terms) 核对素材与转售限制。
-- Render 配置已预留 `DOBA_APP_KEY` 与 `DOBA_PRIVATE_KEY`，仅由服务端环境变量提供。健康接口不报告凭证状态。下一步需要核对 Query SPU Detail 的完整请求和图片响应字段，再按已授权商品执行只读联调。当前未调用真实 Doba 接口或部署 Render。
+- Render 配置预留 `DOBA_APP_KEY` 与 `DOBA_PRIVATE_KEY`，健康接口不报告凭证状态。用户已在 Render 保存凭证。对照 [Doba Query SPU Detail](https://open.doba.com/apidoc/retailer/interface/571)，新增只读脚本 `node scripts/query-doba-photos.mjs D01027R32W6`，验证单款后可用 `--all` 查询全部 7 款。
+- 脚本按 `children[].stocks[]` 中的准确商品编号和美国仓地区匹配 `skuPicList`，输出待审核的图片链接。缺失、重复匹配或链接不符合要求时跳过。脚本不改写商品目录。使用 Mock 执行了 4 项契约测试，覆盖签名、匹配、异常和凭证缺失，全部通过。当前还未在有凭证的 Render 环境执行，真实 API 和原图仍待验证。
+- Render 的 `doho1vip-svg/aiwebsite` 主分支构建在编译前最多执行一次双人露营椅查询。结果留在构建日志，查询失败时商城仍可构建。审核完成后可以设置 `DOBA_PHOTO_PROBE_ENABLED=false` 停止后续部署中的检查。
 
 ## 当前阶段
 

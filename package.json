@@ -8,7 +8,7 @@
   },
   "scripts": {
     "dev": "pnpm --filter @northline/web dev",
-    "build": "pnpm --filter @northline/web build",
+    "build": "node scripts/query-doba-photos.mjs --render-probe && pnpm --filter @northline/web build",
     "start": "node scripts/start-web.mjs",
     "typecheck": "pnpm --filter @northline/web typecheck",
     "test": "pnpm --filter @northline/web test",
