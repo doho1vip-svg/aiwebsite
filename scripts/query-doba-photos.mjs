@@ -81,39 +81,16 @@ export async function queryDobaPhotos(itemNumbers, { appKey, privateKey, request
 
 async function main() {
   const input = process.argv.slice(2);
-  const isRenderProbe = input.length === 1 && input[0] === "--render-probe";
-  if (isRenderProbe && (process.env.RENDER !== "true" ||
-      process.env.RENDER_GIT_REPO_SLUG !== "doho1vip-svg/aiwebsite" ||
-      process.env.RENDER_GIT_BRANCH !== "main" ||
-      process.env.DOBA_PHOTO_PROBE_ENABLED === "false")) return;
-
   const catalog = JSON.parse(await readFile(new URL("../data/demo/doba-camping-preview.json", import.meta.url), "utf8"));
-  const eligible = catalog.filter((item) => item.shipFrom === "US");
-  const allowed = eligible.map((item) => item.itemNumber);
-  const ids = isRenderProbe
-    ? eligible.filter((item) => !item.approvedPhoto).map((item) => item.itemNumber)
-    : input[0] === "--all" && input.length === 1 ? allowed : input;
-  if (isRenderProbe && ids.length === 0) return;
+  const allowed = catalog.filter((item) => item.shipFrom === "US").map((item) => item.itemNumber);
+  const ids = input[0] === "--all" && input.length === 1 ? allowed : input;
   if (ids.length === 0 || ids.some((itemNumber) => !allowed.includes(itemNumber))) {
     throw new Error("Pass a Doba Item No. from the US camping preview, or pass --all.");
   }
-  let photos;
-  try {
-    photos = await queryDobaPhotos(ids, {
-      appKey: process.env.DOBA_APP_KEY,
-      privateKey: process.env.DOBA_PRIVATE_KEY?.trim() || process.env.DOBA_PRIVATE_KEY_BASE64,
-    });
-  } catch (error) {
-    if (!isRenderProbe) throw error;
-    process.stderr.write(`[Doba photo probe] ${error.message}\n`);
-    return;
-  }
-  if (isRenderProbe) {
-    for (const { itemNumber, status, photoUrls } of photos) {
-      process.stdout.write(`[Doba photo probe] ${itemNumber} ${status} ${photoUrls[0] ?? ""}\n`);
-    }
-    return;
-  }
+  const photos = await queryDobaPhotos(ids, {
+    appKey: process.env.DOBA_APP_KEY,
+    privateKey: process.env.DOBA_PRIVATE_KEY?.trim() || process.env.DOBA_PRIVATE_KEY_BASE64,
+  });
   process.stdout.write(`${JSON.stringify(photos, null, 2)}\n`);
 }
 

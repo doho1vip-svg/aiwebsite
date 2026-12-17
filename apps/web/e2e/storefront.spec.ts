@@ -38,10 +38,24 @@ for (const demo of [
   { name: "Doba preview", path: "/categories/camping-hiking", itemNumber: "D01027R32W6" },
 ]) {
   test(`${demo.name} completes mock checkout with fictitious data`, async ({ page }) => {
+    if (demo.itemNumber) {
+      const testPhoto = Buffer.from(
+        "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aSx0AAAAASUVORK5CYII=",
+        "base64",
+      );
+      await page.route("https://image.doba.com/**", (route) =>
+        route.fulfill({ contentType: "image/png", body: testPhoto }),
+      );
+    }
     await page.goto(demo.path);
     if (demo.itemNumber) {
       await expect(page.locator(".product-card")).toHaveCount(7);
+      await expect(page.locator(".product-card img.supplier-product-photo")).toHaveCount(7);
+      const chairPhoto = await page.locator(".product-card").filter({ hasText: "VEVOR Two-Person Camping Chair" })
+        .locator("img.supplier-product-photo").getAttribute("src");
+      expect(chairPhoto).toMatch(/^https:\/\/image\.doba\.com\//);
       await page.getByRole("link", { name: "VEVOR Two-Person Camping Chair", exact: true }).click();
+      await expect(page.locator(".pdp-gallery img.supplier-product-photo")).toHaveAttribute("src", chairPhoto!);
       await expect(page.getByText("Listed ship-from: United States")).toBeVisible();
       await expect(page.getByText("Test checkout price · USD")).toBeVisible();
       await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);

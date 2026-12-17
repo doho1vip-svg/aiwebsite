@@ -4,20 +4,20 @@
 
 ## Doba 美国发货试点
 
-- 在 Next.js 的 Camping & Hiking 类目加入 7 条 Doba 商品预览。逐条记录公开商品链接、商品编号、供应商、美国发货字段及公开页面的处理和配送时效。缺失的配送时效记录为 `null`。商品使用通用占位图，实拍图和独立站使用权待审核。
+- 在 Next.js 的 Camping & Hiking 类目加入 7 条 Doba 商品预览。逐条记录公开商品链接、商品编号、供应商、美国发货字段及公开页面的处理和配送时效。缺失的配送时效记录为 `null`。
 - 第一批通过本地 JSON 快照导入，继续使用现有搜索、详情页、购物车和 Mock Checkout。每件统一使用 USD 10.00 测试价。Doba 商品编号与测试 SKU 分开保存。FastAPI 仍提供原有合成数据契约。
-- 类目卡片与商品详情已支持同一张审核通过的主图。收到授权素材后按 Doba 商品编号在 `data/demo/doba-camping-preview.json` 填写 `approvedPhoto`，记录图片地址与授权来源。图片缺失或无法加载时使用占位图。当前 7 款均未收到授权素材。
-- 主图改动验证了占位图页面可访问，TypeScript、生产构建、Vitest 15/15 和 Chrome Playwright 8/8 均通过。真实图片加载待素材到位后验证。
+- 类目卡片与商品详情共用审核通过的主图。按 Doba 商品编号在 `data/demo/doba-camping-preview.json` 记录图片地址与授权来源，图片缺失或加载失败时显示占位图。
 - 演示订单生成后，回执展示关联的 Doba 商品编号及模拟交接、发货和送达步骤。实际履约字段保持 `not_submitted`。幂等重放、订单仅存内存、未知运费与税费等规则沿用现有实现。Doba 预览保留 noindex，未加入商品结构化数据、Sitemap 和 `llms.txt`。
 - 实际验证包括 TypeScript 检查通过、Vitest 15/15、FastAPI 契约测试 6/6、Chrome Playwright 8/8、Next.js 生产构建通过并生成 43 个静态页面、文档本地链接检查通过。Playwright 验证了类目、详情、美国发货标记、测试价格、模拟订单、履约回执和清空购物车。
-- 待验证 Doba 正式导出或授权 API、变体 SKU、实时售价与库存、目的地运费、供应商和平台限制、素材权利、真实支付、采购、物流状态和退货。Render 部署及生产测试尚未验证。
+- Doba 商品详情与图片查询已联调。实时售价与库存、目的地运费、实际收款、采购、物流状态及退货待验证。
 - 后续正式商品数据可使用 [Doba 官方商品导出](https://www.doba.com/help/detail/KRCebcveDoVQ) 或 [Retailer API](https://open.doba.com/)，按 [Doba 条款](https://www.doba.com/site/terms) 核对素材与转售限制。
 - Render 配置预留 `DOBA_APP_KEY` 与 `DOBA_PRIVATE_KEY`，健康接口不报告凭证状态。用户已在 Render 保存凭证。对照 [Doba Query SPU Detail](https://open.doba.com/apidoc/retailer/interface/571)，新增只读脚本 `node scripts/query-doba-photos.mjs D01027R32W6`，验证单款后可用 `--all` 查询全部 7 款。
 - 脚本按 `children[].stocks[]` 中的准确商品编号和美国仓地区匹配 `skuPicList`，输出待审核的图片链接。缺失、重复匹配或链接不符合要求时跳过。脚本不改写商品目录。使用 Mock 执行了 5 项契约测试，覆盖签名、密钥格式、匹配、异常和凭证缺失，全部通过。
-- Render 的 `doho1vip-svg/aiwebsite` 主分支构建在编译前最多执行一次双人露营椅查询。结果留在构建日志，查询失败时商城仍可构建。审核完成后可以设置 `DOBA_PHOTO_PROBE_ENABLED=false` 停止后续部署中的检查。
+- 为试点曾在 Render 构建时执行只读查询。7 款主图写入目录后已移除此构建步骤。需要刷新素材时可显式运行只读脚本。
 - 首次 Render 构建日志显示私钥变量名不匹配。现已支持服务已有的 `DOBA_PRIVATE_KEY_BASE64`。签名测试覆盖 PEM 以及以 Base64 保存的 DER 或 PEM。
-- Render 预览版本 `4d1e4df` 已成功部署。构建时实际调用 Doba，准确匹配 `D01027R32W6` 的美国仓变体并返回 12 个候选图片链接。第一张候选图的 HTTP HEAD 返回 200 和 `image/jpeg`。主图仍待素材审核，尚未写入商品目录。
-- 用户确认这批 Doba 素材可用于独立站。首款美国仓双人露营椅主图采用实际 Retailer API 返回的第一张图片，保留 Doba 原始链接。后续查询仅处理尚无主图的美国发货商品。
+- Render 预览版本 `4d1e4df` 完成首款 Doba API 联调，准确匹配 `D01027R32W6` 的美国仓变体并返回 12 个候选图片链接。
+- 用户确认这批 Doba 素材可用于独立站。7 款美国仓商品按准确商品编号和变体匹配首张主图，全部保留 Retailer API 返回的 Doba 原始链接。双人吊床的米白和海军蓝使用各自的变体原图。
+- 实际验证 7 张主图的 HTTP HEAD 均返回 200 和图片内容类型，Next.js 构建通过。Chrome Playwright 8/8 通过，覆盖 7 张卡片主图和露营椅在详情页复用同一链接。浏览器回归测试使用图片响应样本，真实 CDN 另行验证。
 
 ## 当前阶段
 
