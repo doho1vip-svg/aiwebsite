@@ -88,8 +88,12 @@ async function main() {
       process.env.DOBA_PHOTO_PROBE_ENABLED === "false")) return;
 
   const catalog = JSON.parse(await readFile(new URL("../data/demo/doba-camping-preview.json", import.meta.url), "utf8"));
-  const allowed = catalog.filter((item) => item.shipFrom === "US").map((item) => item.itemNumber);
-  const ids = isRenderProbe ? ["D01027R32W6"] : input[0] === "--all" && input.length === 1 ? allowed : input;
+  const eligible = catalog.filter((item) => item.shipFrom === "US");
+  const allowed = eligible.map((item) => item.itemNumber);
+  const ids = isRenderProbe
+    ? eligible.filter((item) => !item.approvedPhoto).map((item) => item.itemNumber)
+    : input[0] === "--all" && input.length === 1 ? allowed : input;
+  if (isRenderProbe && ids.length === 0) return;
   if (ids.length === 0 || ids.some((itemNumber) => !allowed.includes(itemNumber))) {
     throw new Error("Pass a Doba Item No. from the US camping preview, or pass --all.");
   }
@@ -104,7 +108,12 @@ async function main() {
     process.stderr.write(`[Doba photo probe] ${error.message}\n`);
     return;
   }
-  if (isRenderProbe) process.stdout.write("[Doba photo probe] Candidate URLs require review before publishing.\n");
+  if (isRenderProbe) {
+    for (const { itemNumber, status, photoUrls } of photos) {
+      process.stdout.write(`[Doba photo probe] ${itemNumber} ${status} ${photoUrls[0] ?? ""}\n`);
+    }
+    return;
+  }
   process.stdout.write(`${JSON.stringify(photos, null, 2)}\n`);
 }
 

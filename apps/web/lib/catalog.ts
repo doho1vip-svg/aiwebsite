@@ -1,4 +1,5 @@
 import Decimal from "decimal.js";
+import { z } from "zod";
 import rawCatalog from "../../../data/demo/catalog.json";
 import dobaPreviewItems from "../../../data/demo/doba-camping-preview.json";
 
@@ -28,8 +29,13 @@ export type ProductVariant = {
   attributes: Record<string, string>;
 };
 
-type DobaPreviewItem = (typeof dobaPreviewItems)[number] & {
-  approvedPhoto?: { src: string; rightsSource: "doba_export" | "supplier_permission" };
+const dobaPhotoSchema = z.object({
+  src: z.string(),
+  rightsSource: z.enum(["doba_api", "doba_export", "supplier_permission"]),
+}).optional();
+
+type DobaPreviewItem = Omit<(typeof dobaPreviewItems)[number], "approvedPhoto"> & {
+  approvedPhoto?: z.infer<typeof dobaPhotoSchema>;
 };
 
 export type Product = {
@@ -87,7 +93,10 @@ const dobaProducts = dobaPreviewItems
     variants: [{ sku: `DEMO-DOBA-${item.itemNumber}`, label: "Test selection", attributes: {} }],
     imageAlt: "Placeholder for supplier product photography",
     demoShippingDays: item.deliveryDays ?? "Unavailable",
-    dobaPreview: item,
+    dobaPreview: {
+      ...item,
+      approvedPhoto: dobaPhotoSchema.parse("approvedPhoto" in item ? item.approvedPhoto : undefined),
+    },
   }));
 
 export const categories: Category[] = [
