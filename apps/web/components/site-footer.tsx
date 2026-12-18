@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { dataset, getRootCategories } from "@/lib/catalog";
+import { SiteBrand } from "@/components/site-brand";
+import { siteName } from "@/lib/brand";
 
 const infoLinks = [
   { href: "/about", label: "About this preview" },
@@ -17,10 +19,7 @@ export function SiteFooter() {
     <footer className="site-footer">
       <div className="container footer-grid">
         <div className="footer-brand">
-          <Link href="/" className="brand brand-footer">
-            <span className="brand-mark" aria-hidden="true">N</span>
-            <span className="brand-name">NORTHLINE<span>MARKET</span></span>
-          </Link>
+          <SiteBrand footer />
           <p>Everyday goods presented with clearer facts, useful context and fewer surprises.</p>
           <span className="footer-dataset">Demo catalog · {dataset.id}</span>
         </div>
@@ -49,7 +48,7 @@ export function SiteFooter() {
         </div>
       </div>
       <div className="container footer-bottom">
-        <p>© 2026 Northline Market — provisional demo brand. No real orders, payments or shipments.</p>
+        <p>© 2026 {siteName} — provisional demo brand. No real orders, payments or shipments.</p>
         <p>Built for accessible HTML, structured data and AI-search readiness. No ranking or indexing is guaranteed.</p>
       </div>
     </footer>

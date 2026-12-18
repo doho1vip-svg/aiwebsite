@@ -1,3 +1,5 @@
+import { siteName } from "@/lib/brand";
+
 export type InfoPageSection = {
   heading?: string;
   paragraphs: string[];
@@ -23,7 +25,7 @@ export const infoPages: InfoPage[] = [
         heading: "Purpose",
         paragraphs: [
           "This site demonstrates an AI-search-ready commerce experience: server-rendered product content, clear facts and limitations, semantic structure, buying guides, comparison, canonical metadata, structured data and a mock checkout.",
-          "The provisional Northline Market brand and all product illustrations were created for the demo. No company, storefront or retail operation is being represented as established.",
+          `The provisional ${siteName} brand and all product illustrations were created for the demo. No company, storefront or retail operation is being represented as established.`,
         ],
       },
       {

@@ -2,6 +2,8 @@ import { expect, test } from "@playwright/test";
 
 test("home renders key content and remains noindex in demo mode", async ({ page }) => {
   await page.goto("/");
+  await expect(page.getByRole("banner").getByRole("link", { name: "pennywoot home" })).toBeVisible();
+  await expect(page.getByRole("contentinfo").getByRole("link", { name: "pennywoot home" })).toBeVisible();
   await expect(page.getByRole("heading", { level: 1 })).toContainText("fine print");
   await expect(page.locator(".product-card")).toHaveCount(8);
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);

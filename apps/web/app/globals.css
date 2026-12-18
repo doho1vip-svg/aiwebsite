@@ -60,9 +60,8 @@ button { cursor: pointer; }
 .site-header { position: sticky; top: 0; z-index: 50; background: rgba(251,248,241,.94); border-bottom: 1px solid var(--line); backdrop-filter: blur(16px); }
 .header-main { min-height: 78px; display: flex; align-items: center; gap: 28px; }
 .brand { display: inline-flex; align-items: center; gap: 11px; flex-shrink: 0; }
-.brand-mark { width: 39px; height: 39px; display: grid; place-items: center; border-radius: 50%; background: var(--forest); color: var(--paper); font-family: Georgia, serif; font-size: 1.35rem; }
-.brand-name { display: flex; flex-direction: column; font-size: .8rem; line-height: 1.05; font-weight: 850; letter-spacing: .13em; }
-.brand-name span { margin-top: 5px; font-size: .58rem; font-weight: 650; letter-spacing: .24em; color: var(--muted); }
+.brand-mark { width: 39px; height: 39px; display: grid; place-items: center; border-radius: 50%; background: var(--forest); color: var(--paper); font-size: 1.55rem; font-weight: 850; line-height: 1; padding-bottom: 3px; }
+.brand-name { font-size: 1.28rem; line-height: 1; font-weight: 850; letter-spacing: -.055em; }
 .desktop-nav { display: flex; align-items: center; gap: 20px; margin-right: auto; }
 .desktop-nav a { font-size: .82rem; font-weight: 650; color: #3e4b44; white-space: nowrap; }
 .desktop-nav a:hover { color: var(--clay-dark); }
@@ -159,7 +158,6 @@ button { cursor: pointer; }
 .footer-grid { display: grid; grid-template-columns: 1.6fr repeat(3,1fr); gap: 48px; }
 .brand-footer .brand-mark { background: #e6ecdf; color: var(--forest); }
 .brand-footer .brand-name { color: white; }
-.brand-footer .brand-name span { color: #a9bda6; }
 .footer-brand p { max-width: 330px; margin: 22px 0 16px; color: #aebfaa; font-size: .84rem; }
 .footer-dataset { font-size: .68rem; color: #8fa58c; }
 .site-footer h2 { font-family: inherit; font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; color: #f2f5ed; margin-bottom: 18px; }
@@ -365,7 +363,7 @@ button { cursor: pointer; }
   .container { width: min(calc(100% - 28px),var(--container)); }
   .preview-bar-inner { display: block; padding-block: 7px; }
   .preview-bar a { display: inline-block; margin-top: 2px; }
-  .brand-name { font-size: .72rem; }
+  .brand-name { font-size: 1.12rem; }
   .brand-mark { width: 35px; height: 35px; }
   .hero { padding-top: 30px; }
   .hero h1 { font-size: 3.15rem; }

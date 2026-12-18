@@ -4,6 +4,7 @@ import Link from "next/link";
 import { categories } from "@/lib/catalog";
 import { useCart } from "@/components/cart-provider";
 import { CartIcon, SearchIcon } from "@/components/icons";
+import { SiteBrand } from "@/components/site-brand";
 
 const primaryLinks = [
   { href: "/search", label: "All products" },
@@ -20,10 +21,7 @@ export function SiteHeader() {
   return (
     <header className="site-header">
       <div className="container header-main">
-        <Link href="/" className="brand" aria-label="Northline Market home">
-          <span className="brand-mark" aria-hidden="true">N</span>
-          <span className="brand-name">NORTHLINE<span>MARKET</span></span>
-        </Link>
+        <SiteBrand />
 
         <nav className="desktop-nav" aria-label="Primary navigation">
           {primaryLinks.map((link) => (
