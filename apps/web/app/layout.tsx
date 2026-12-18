@@ -34,8 +34,12 @@ export const viewport: Viewport = {
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  const impactVerification = { name: "impact-site-verification", value: "5e316e2f-04cb-4042-8db5-16789187c418" };
   return (
     <html lang="en">
+      <head>
+        <meta {...impactVerification} />
+      </head>
       <body>
         <a className="skip-link" href="#main-content">Skip to main content</a>
         <div className="preview-bar">
