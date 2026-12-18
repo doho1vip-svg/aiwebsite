@@ -4,8 +4,11 @@ import { ArrowIcon } from "@/components/icons";
 import { ProductGrid } from "@/components/product-grid";
 import { SectionHeading } from "@/components/section-heading";
 import { dobaPreviewCategory, getCategory, getProduct, getRootCategories, products } from "@/lib/catalog";
+import { getPublishedDoba } from "@/lib/published-doba";
 
+export const dynamic = "force-dynamic";
 const outdoorPickSlugs = ["doba-d01027r32w6", "doba-d01027ew3n8", "doba-d01027hcl47", "doba-d01027heqsy"];
+const everydayCategories = ["kitchen-dining", "home-living", "office-accessories", "travel-gear", "pet-supplies", "lighting"];
 
 const guides = [
   {
@@ -28,11 +31,20 @@ const guides = [
   },
 ];
 
-export default function HomePage() {
+export default async function HomePage() {
   const outdoorCategory = getCategory(dobaPreviewCategory);
   const categories = [outdoorCategory, ...getRootCategories().slice(0, 5)].filter((category) => category !== undefined);
   const outdoorPicks = outdoorPickSlugs.map(getProduct).filter((product) => product !== undefined);
-  const everydayPicks = products.filter((product) => !product.dobaPreview).slice(0, 4);
+  const everydayGroups = await Promise.all(everydayCategories.map(async (category) => ({
+    category,
+    ...(await getPublishedDoba({ category, limit: 4 })),
+  })));
+  const categoryPicks = everydayGroups
+    .map(({ category, products: items }) => items.find((item) => item.category === category))
+    .filter((item) => item !== undefined);
+  const eligible = [...categoryPicks, ...everydayGroups.flatMap((group) => group.products)];
+  const syncedPicks = [...new Map(eligible.map((item) => [item.slug, item])).values()].slice(0, 4);
+  const everydayPicks = syncedPicks.length ? syncedPicks : products.filter((product) => !product.dobaPreview).slice(0, 4);
   const outdoorPath = `/categories/${dobaPreviewCategory}`;
 
   return (
@@ -92,7 +104,7 @@ export default function HomePage() {
         <div className="container">
           <SectionHeading
             title="Everyday essentials"
-            description="Sample products for home, work, and travel."
+            description={syncedPicks.length ? "Browse current catalog previews for home, work, and travel." : "Sample products for home, work, and travel."}
             href="/search"
             linkLabel="View all products"
           />
