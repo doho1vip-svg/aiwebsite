@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { ProductGrid } from "@/components/product-grid";
+import { dobaPageSize, PublishedDobaGrid } from "@/components/published-doba-grid";
+import { getPublishedDoba } from "@/lib/published-doba";
 import { SortLinks } from "@/components/sort-links";
 import { categories, getCategory, searchProducts } from "@/lib/catalog";
 import { pageMetadata } from "@/lib/site";
 
 type SearchPageProps = {
-  searchParams: Promise<{ q?: string; category?: string; sort?: string }>;
+  searchParams: Promise<{ q?: string; category?: string; sort?: string; page?: string }>;
 };
 
 export const metadata: Metadata = pageMetadata({
@@ -21,6 +23,8 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
   const requestedCategory = params.category ?? "";
   const category = getCategory(requestedCategory) ? requestedCategory : undefined;
   const sort = params.sort ?? "featured";
+  const page = /^\d{1,5}$/.test(params.page ?? "") ? Math.max(1, Number(params.page)) : 1;
+  const published = await getPublishedDoba({ q: query, category, sort, offset: (page - 1) * dobaPageSize, limit: dobaPageSize });
   const products = searchProducts({
     query,
     category,
@@ -53,10 +57,11 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
 
       <div className="catalog-layout">
         <div className="catalog-toolbar">
-          <p className="catalog-count"><strong>{products.length}</strong> sample {products.length === 1 ? "result" : "results"}</p>
+          <p className="catalog-count"><strong>{published.total + products.length}</strong> {published.total + products.length === 1 ? "result" : "results"}</p>
           <SortLinks basePath="/search" query={query} category={category} current={sort} />
         </div>
-        <ProductGrid products={products} />
+        <PublishedDobaGrid data={published} page={page} path="/search" query={query} category={category} sort={sort} />
+        {page === 1 && (products.length > 0 || !published.total) && <ProductGrid products={products} />}
       </div>
     </div>
   );

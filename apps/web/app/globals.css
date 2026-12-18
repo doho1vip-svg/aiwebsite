@@ -188,6 +188,9 @@ button { cursor: pointer; }
 
 
 .catalog-layout { padding-bottom: 80px; }
+.doba-catalog-section { margin-bottom: 36px; }
+.doba-catalog-section h2 { margin: 0; font-size: 1.45rem; }
+.catalog-page-links { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 18px; }
 
 
 

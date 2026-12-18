@@ -14,35 +14,33 @@ import {
   getCategoryPath,
   getProduct,
   getRelatedProducts,
-  products,
 } from "@/lib/catalog";
 import { pageMetadata } from "@/lib/site";
+import { getPublishedDobaProduct } from "@/lib/published-doba";
 
 type ProductPageProps = { params: Promise<{ slug: string }> };
 
-export function generateStaticParams() {
-  return products.map((product) => ({ slug: product.slug }));
-}
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: ProductPageProps): Promise<Metadata> {
   const { slug } = await params;
-  const product = getProduct(slug);
+  const product = getProduct(slug) ?? await getPublishedDobaProduct(slug);
   if (!product) return { title: "Product not found" };
   return pageMetadata({
     title: product.name,
     description: product.shortDescription,
     path: `/products/${product.slug}`,
-    images: product.dobaPreview ? undefined : [`/api/demo-art/${product.slug}`],
+    images: product.dobaListing?.photos.slice(0, 1) ?? (product.dobaPreview ? undefined : [`/api/demo-art/${product.slug}`]),
   });
 }
 
 export default async function ProductPage({ params }: ProductPageProps) {
   const { slug } = await params;
-  const product = getProduct(slug);
+  const product = getProduct(slug) ?? await getPublishedDobaProduct(slug);
   if (!product) notFound();
   const preview = product.dobaPreview;
   const photo = preview?.approvedPhoto;
-  const photos = photo ? [...new Set([photo.src, ...(photo.gallery ?? [])])] : [];
+  const photos = product.dobaListing?.photos ?? (photo ? [...new Set([photo.src, ...(photo.gallery ?? [])])] : []);
 
   const category = getCategory(product.category);
   const categoryPath = category ? getCategoryPath(category) : [];
@@ -64,12 +62,12 @@ export default async function ProductPage({ params }: ProductPageProps) {
 
   return (
     <>
-      <JsonLd data={preview ? breadcrumbData : [productSchema(product, category), breadcrumbData, faqSchema]} />
+      <JsonLd data={preview || product.dobaListing ? breadcrumbData : [productSchema(product, category), breadcrumbData, faqSchema]} />
       <div className="container">
         <Breadcrumbs items={breadcrumbs} />
         <div className="pdp">
           <div className="pdp-grid">
-            {preview ? (
+            {preview || product.dobaListing ? (
               <ProductGallery photos={photos} productName={product.name} art={product.art} alt={product.imageAlt} />
             ) : (
               <div className="pdp-gallery">
@@ -80,23 +78,23 @@ export default async function ProductPage({ params }: ProductPageProps) {
 
             <div className="pdp-info">
               <div className="pdp-kicker">
-                <span>{preview ? "Doba preview" : "Sample product"}</span>
+                <span>{preview || product.dobaListing ? "Doba preview" : "Sample product"}</span>
                 {category ? <span>· <Link href={`/categories/${category.slug}`}>{category.name}</Link></span> : null}
               </div>
               <h1>{product.name}</h1>
               <p className="pdp-short">{product.shortDescription}</p>
               <div className="pdp-price">
                 <strong>{formatPrice(product.price)}</strong>
-                <span>{preview ? "Test checkout price · USD" : "Illustrative USD price · not a real offer"}</span>
+                <span>{product.dobaListing ? "Catalog preview price · USD" : preview ? "Test checkout price · USD" : "Illustrative USD price · not a real offer"}</span>
               </div>
-              <p className="pdp-summary">{product.summary}</p>
+              {(!product.dobaListing || product.summary !== product.shortDescription) && <p className="pdp-summary" style={product.dobaListing ? { whiteSpace: "pre-line" } : undefined}>{product.summary}</p>}
 
-              <AddToCart product={product} />
+              {product.dobaListing ? <p className="fact-note">This product is available to browse. Ordering is currently unavailable.</p> : <AddToCart product={product} />}
 
               <div className="demo-shipping">
                 <div>
-                  <strong>{preview ? "Listed ship-from: United States" : `Delivery example: ${product.demoShippingDays}`}</strong>
-                  <span>{preview
+                  <strong>{preview || product.dobaListing ? "Listed ship-from: United States" : `Delivery example: ${product.demoShippingDays}`}</strong>
+                  <span>{product.dobaListing ? "Delivery estimates depend on the shipping address." : preview
                     ? `Doba lists ${preview.processingBusinessDays} business days for processing. ${preview.deliveryDays ? `Estimated delivery: ${preview.deliveryDays}.` : "Delivery estimate unavailable."}`
                     : "Not a delivery promise. Real ETA requires verified warehouse, inventory and address data."}</span>
                   {preview ? <Link href={preview.sourceUrl} className="text-link">View source on Doba</Link> : null}
@@ -105,7 +103,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
             </div>
           </div>
 
-          <div className="pdp-section-grid">
+          {(!product.dobaListing || product.specs.length > 0) && <div className="pdp-section-grid">
             <div className="pdp-content">
               {product.features.length > 0 && <section aria-labelledby="key-features">
                 <h2 id="key-features">What stands out</h2>
@@ -128,12 +126,12 @@ export default async function ProductPage({ params }: ProductPageProps) {
                 </ul>
               </section>}
 
-              <section aria-labelledby="limitations">
+              {product.limitations.length > 0 && <section aria-labelledby="limitations">
                 <h2 id="limitations">Limitations to know</h2>
                 <ul className="check-list limitations">
                   {product.limitations.map((limitation) => <li key={limitation}>{limitation}</li>)}
                 </ul>
-              </section>
+              </section>}
 
               {product.faqs.length > 0 && <section aria-labelledby="product-faqs">
                 <h2 id="product-faqs">Questions about this sample</h2>
@@ -157,20 +155,20 @@ export default async function ProductPage({ params }: ProductPageProps) {
                         <td>{spec.value}</td>
                       </tr>
                     ))}
-                    <tr>
+                    {!product.dobaListing && <tr>
                       <th scope="row">Demo SKU</th>
                       <td>{product.variants.map((variant) => variant.sku).join(", ")}</td>
-                    </tr>
+                    </tr>}
                   </tbody>
                 </table>
               </section>
-              {preview ? null : <p className="fact-note" style={{ marginTop: 22 }}>
+              {preview || product.dobaListing ? null : <p className="fact-note" style={{ marginTop: 22 }}>
                 <strong>Data status: synthetic demo.</strong><br />
                 These values have not been verified against a manufacturer, supplier or physical sample.
                 The production content engine requires a fact ID, source, verification time and approval before publication.
               </p>}
             </aside>
-          </div>
+          </div>}
         </div>
       </div>
 
