@@ -4,7 +4,10 @@ test("home renders key content and remains noindex in demo mode", async ({ page 
   await page.goto("/");
   await expect(page.getByRole("banner").getByRole("link", { name: "pennywoot home" })).toBeVisible();
   await expect(page.getByRole("contentinfo").getByRole("link", { name: "pennywoot home" })).toBeVisible();
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("fine print");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Gear up for the outdoors.");
+  await expect(page.locator(".hero-visual img")).toHaveJSProperty("complete", true);
+  expect(await page.locator(".hero-visual img").evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
+  await expect(page.getByRole("link", { name: "Explore camping gear" })).toHaveAttribute("href", "/categories/camping-hiking");
   await expect(page.locator(".product-card")).toHaveCount(8);
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
   await expect(page.locator('script[type="application/ld+json"]').first()).toBeAttached();

@@ -17,7 +17,7 @@ export const metadata: Metadata = pageMetadata({
 
 export default async function SearchPage({ searchParams }: SearchPageProps) {
   const params = await searchParams;
-  const query = params.q?.trim() ?? "";
+  const query = typeof params.q === "string" ? params.q.trim() : "";
   const requestedCategory = params.category ?? "";
   const category = getCategory(requestedCategory) ? requestedCategory : undefined;
   const sort = params.sort ?? "featured";
@@ -32,14 +32,14 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
       <Breadcrumbs items={[{ name: "Search" }]} />
       <header className="page-hero">
         <span className="eyebrow">Catalog search</span>
-        <h1>{query ? `Results for “${query}”` : "Find the details that matter."}</h1>
-        <p>Search visible product information, including materials, dimensions, contents and limitations. This is keyword search over the demo catalog; natural-language retrieval will be added with the production search service.</p>
+        <h1>{query ? `Results for “${query}”` : "Browse the catalog"}</h1>
+        <p>Search by product name, material, size, or use.</p>
       </header>
 
-      <form action="/search" method="get" className="hero-search" role="search" style={{ marginBottom: 28 }}>
+      <form action="/search" method="get" className="catalog-search" role="search">
         <label className="sr-only" htmlFor="search-q">Search products</label>
         <input id="search-q" name="q" type="search" defaultValue={query} placeholder="Search materials, sizes, use cases…" />
-        <select name="category" aria-label="Category" defaultValue={category ?? ""} style={{ border: 0, background: "transparent", maxWidth: 170 }}>
+        <select name="category" aria-label="Category" defaultValue={category ?? ""}>
           <option value="">All categories</option>
           {categories.filter((item) => !item.parent).map((item) => (
             <option key={item.slug} value={item.slug}>{item.name}</option>

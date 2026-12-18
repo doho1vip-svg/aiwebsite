@@ -41,7 +41,7 @@ export default async function ComparePage({ searchParams }: ComparePageProps) {
         <p>Select two sample products to compare. This table uses only the visible demo specifications; “Not specified” means the value is absent, not assumed to match.</p>
       </header>
 
-      <form action="/compare" method="get" className="catalog-toolbar" style={{ justifyContent: "flex-start" }}>
+      <form action="/compare" method="get" className="catalog-toolbar compare-controls">
         <label>
           <span className="sr-only">First product</span>
           <select name="left" className="sort-select" defaultValue={left.slug}>

@@ -30,7 +30,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#173f35",
+  themeColor: "#ffffff",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
@@ -44,8 +44,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <a className="skip-link" href="#main-content">Skip to main content</a>
         <div className="preview-bar">
           <div className="container preview-bar-inner">
-            <p><strong>Development preview</strong> · Test prices · Mock checkout only</p>
-            <a href="/about">What this means</a>
+            <p><strong>Store preview</strong> · Test prices and checkout</p>
+            <a href="/about">About this preview</a>
           </div>
         </div>
         <CartProvider>

@@ -1,16 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { categories } from "@/lib/catalog";
+import { dobaPreviewCategory, getRootCategories } from "@/lib/catalog";
 import { useCart } from "@/components/cart-provider";
 import { CartIcon, SearchIcon } from "@/components/icons";
 import { SiteBrand } from "@/components/site-brand";
 
 const primaryLinks = [
   { href: "/search", label: "All products" },
-  { href: "/categories/home-living", label: "Home" },
+  { href: `/categories/${dobaPreviewCategory}`, label: "Camping" },
+  { href: "/categories/home-living", label: "Home & living" },
   { href: "/categories/pet-supplies", label: "Pets" },
-  { href: "/categories/garden-outdoor", label: "Garden" },
   { href: "/guides", label: "Buying guides" },
   { href: "/compare", label: "Compare" },
 ];
@@ -32,7 +32,7 @@ export function SiteHeader() {
         <div className="header-actions">
           <form action="/search" method="get" className="header-search" role="search">
             <label className="sr-only" htmlFor="header-q">Search products</label>
-            <input id="header-q" name="q" type="search" placeholder="Search details" autoComplete="off" />
+            <input id="header-q" name="q" type="search" placeholder="Search products" autoComplete="off" />
             <button type="submit" aria-label="Search"><SearchIcon /></button>
           </form>
           <button type="button" className="cart-button" onClick={openCart} aria-label={`Open cart, ${hydrated ? count : 0} items`}>
@@ -47,14 +47,16 @@ export function SiteHeader() {
           <summary>Browse categories</summary>
           <div className="mobile-menu-panel">
             {primaryLinks.map((link) => <Link key={link.href} href={link.href}>{link.label}</Link>)}
-            {categories.filter((category) => !category.parent).map((category) => (
+            {getRootCategories().filter((category) => !primaryLinks.some((link) =>
+              link.href === `/categories/${category.slug}`
+            )).map((category) => (
               <Link key={category.slug} href={`/categories/${category.slug}`}>{category.name}</Link>
             ))}
           </div>
         </details>
         <form action="/search" method="get" className="mobile-search" role="search">
           <label className="sr-only" htmlFor="mobile-q">Search products</label>
-          <input id="mobile-q" name="q" type="search" placeholder="Search the demo catalog" />
+          <input id="mobile-q" name="q" type="search" placeholder="Search products" />
           <button type="submit" aria-label="Search"><SearchIcon size={18} /></button>
         </form>
       </div>
