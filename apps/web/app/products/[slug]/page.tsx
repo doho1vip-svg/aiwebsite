@@ -31,6 +31,7 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
     title: product.name,
     description: product.shortDescription,
     path: `/products/${product.slug}`,
+    indexable: Boolean(product.dobaListing),
     images: product.dobaListing?.photos.slice(0, 1) ?? (product.dobaPreview ? undefined : [`/api/demo-art/${product.slug}`]),
   });
 }

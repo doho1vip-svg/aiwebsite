@@ -12,7 +12,7 @@ import {
   getChildCategories,
   searchProducts,
 } from "@/lib/catalog";
-import { pageMetadata } from "@/lib/site";
+import { pageMetadata, siteConfig } from "@/lib/site";
 import { getPublishedDoba } from "@/lib/published-doba";
 
 type CategoryPageProps = {
@@ -28,6 +28,7 @@ export async function generateMetadata({ params }: CategoryPageProps): Promise<M
     title: category.name,
     description: category.description,
     path: `/categories/${category.slug}`,
+    indexable: siteConfig.indexingEnabled && (await getPublishedDoba({ category: category.slug, limit: 1 })).total > 0,
   });
 }
 

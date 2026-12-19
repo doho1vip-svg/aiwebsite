@@ -6,8 +6,10 @@ import { ProductGrid } from "@/components/product-grid";
 import { SectionHeading } from "@/components/section-heading";
 import { dobaPreviewCategory, getCategory, getProduct, getRootCategories, products } from "@/lib/catalog";
 import { getPublishedDoba } from "@/lib/published-doba";
+import { absoluteUrl, robotsMetadata } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
+export const metadata = { robots: robotsMetadata(true), alternates: { canonical: absoluteUrl("/") } };
 const outdoorPickSlugs = ["doba-d01027r32w6", "doba-d01027ew3n8", "doba-d01027hcl47", "doba-d01027heqsy"];
 const everydayCategories = ["kitchen-dining", "home-living", "office-accessories", "travel-gear", "pet-supplies", "lighting"];
 

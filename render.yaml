@@ -12,7 +12,7 @@ services:
     envVars:
       - key: NODE_VERSION
         value: "22"
-      - key: INDEXING_ENABLED
+      - key: PENNYWOOT_DISABLE_INDEXING
         value: "false"
       - key: ALLOW_MOCK_CHECKOUT
         value: "true"
