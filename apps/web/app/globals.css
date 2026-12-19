@@ -469,3 +469,9 @@ button { cursor: pointer; }
 @media (prefers-reduced-motion: reduce) {
   .button, .product-card { transition: none; }
 }
+
+.pdp-description { margin: 22px 0; color: var(--muted); font-size: .95rem; line-height: 1.65; }
+.pdp-description :is(p, ul) { margin: 0 0 13px; }
+.pdp-description h2 { margin: 18px 0 6px; color: var(--ink); font-size: 1.05rem; }
+.pdp-description ul { list-style: disc; padding-inline-start: 20px; }
+.pdp-description li + li { margin-top: 4px; }

@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { AddToCart } from "@/components/add-to-cart";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { ProductArt } from "@/components/product-art";
+import { ProductDescription } from "@/components/product-description";
 import { ProductGallery } from "@/components/product-gallery";
 import { ProductGrid } from "@/components/product-grid";
 import { SectionHeading } from "@/components/section-heading";
@@ -78,7 +79,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
 
             <div className="pdp-info">
               <div className="pdp-kicker">
-                <span>{preview || product.dobaListing ? "Doba preview" : "Sample product"}</span>
+                <span>pennywoot</span>
                 {category ? <span>· <Link href={`/categories/${category.slug}`}>{category.name}</Link></span> : null}
               </div>
               <h1>{product.name}</h1>
@@ -87,7 +88,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
                 <strong>{formatPrice(product.price)}</strong>
                 <span>{product.dobaListing ? "Catalog preview price · USD" : preview ? "Test checkout price · USD" : "Illustrative USD price · not a real offer"}</span>
               </div>
-              {(!product.dobaListing || product.summary !== product.shortDescription) && <p className="pdp-summary" style={product.dobaListing ? { whiteSpace: "pre-line" } : undefined}>{product.summary}</p>}
+              {product.summary !== product.shortDescription && <ProductDescription text={product.summary} />}
 
               {product.dobaListing ? <p className="fact-note">This product is available to browse. Ordering is currently unavailable.</p> : <AddToCart product={product} />}
 
@@ -97,7 +98,6 @@ export default async function ProductPage({ params }: ProductPageProps) {
                   <span>{product.dobaListing ? "Delivery estimates depend on the shipping address." : preview
                     ? `Doba lists ${preview.processingBusinessDays} business days for processing. ${preview.deliveryDays ? `Estimated delivery: ${preview.deliveryDays}.` : "Delivery estimate unavailable."}`
                     : "Not a delivery promise. Real ETA requires verified warehouse, inventory and address data."}</span>
-                  {preview ? <Link href={preview.sourceUrl} className="text-link">View source on Doba</Link> : null}
                 </div>
               </div>
             </div>
