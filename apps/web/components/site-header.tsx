@@ -34,6 +34,7 @@ export function SiteHeader() {
             <label className="sr-only" htmlFor="header-q">Search products</label>
             <input id="header-q" name="q" type="search" placeholder="Search products" autoComplete="off" />
             <button type="submit" aria-label="Search"><SearchIcon /></button>
+            <Link className="header-ai-search" href="/search?mode=ai" aria-label="Open AI Search">AI</Link>
           </form>
           <button type="button" className="cart-button" onClick={openCart} aria-label={`Open cart, ${hydrated ? count : 0} items`}>
             <CartIcon />
@@ -58,6 +59,7 @@ export function SiteHeader() {
           <label className="sr-only" htmlFor="mobile-q">Search products</label>
           <input id="mobile-q" name="q" type="search" placeholder="Search products" />
           <button type="submit" aria-label="Search"><SearchIcon size={18} /></button>
+          <Link className="header-ai-search" href="/search?mode=ai" aria-label="Open AI Search">AI</Link>
         </form>
       </div>
     </header>

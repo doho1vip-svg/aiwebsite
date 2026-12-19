@@ -82,6 +82,8 @@ button { cursor: pointer; }
 .header-search button:focus-visible, .mobile-search button:focus-visible { outline-offset: -3px; }
 
 
+.header-ai-search { flex-shrink: 0; display: grid; place-items: center; align-self: stretch; min-width: 42px; border-radius: 999px; margin: 3px; background: var(--accent-soft); color: var(--accent-hover); font-size: .74rem; font-weight: 800; }
+.header-ai-search:hover { background: var(--lime); }
 .cart-button { position: relative; width: 42px; height: 42px; border-radius: 9px; border: 1px solid var(--line); display: grid; place-items: center; background: var(--surface); color: var(--ink); }
 .cart-button:hover { background: var(--subtle); }
 .cart-count { position: absolute; top: -5px; right: -5px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 99px; background: var(--accent); color: white; font-size: .63rem; font-weight: 800; display: grid; place-items: center; }
@@ -187,6 +189,30 @@ button { cursor: pointer; }
 
 
 
+.search-modes { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.search-modes .filter-chip { font-weight: 700; }
+.intent-search-form { display: grid; gap: 11px; max-width: 820px; padding: clamp(15px, 3vw, 25px); background: var(--subtle); border: 1px solid var(--line); border-radius: var(--radius); }
+.intent-search-form label { font-weight: 720; }
+.intent-search-form textarea { width: 100%; resize: vertical; padding: 11px 13px; background: var(--surface); border: 1px solid var(--accent-line); border-radius: 10px; }
+.intent-form-actions, .intent-examples { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+.intent-form-actions { justify-content: space-between; gap: 12px; }
+.intent-examples button:hover { background: var(--accent-soft); }
+.intent-form-actions button:disabled { opacity: .6; cursor: default; }
+.intent-status { min-height: 44px; padding-top: 15px; color: var(--muted); }
+.intent-status a { color: var(--accent); text-decoration: underline; }
+.intent-results { padding-bottom: 55px; }
+.intent-results-note { color: var(--muted); font-size: .86rem; margin-bottom: 14px; }
+.intent-evidence { color: var(--muted); font-size: .84rem; line-height: 1.5; margin: 0 0 14px; }
+.home-ai-search { margin-top: 28px; scroll-margin-top: 150px; }
+.home-ai-search h2 { font-size: 1rem; margin-bottom: 10px; }
+.home-ai-search .intent-status:empty { display: none; }
+.intent-search-form.compact { max-width: none; grid-template-columns: minmax(0, 1fr) auto; background: var(--accent-soft); }
+.intent-search-form.compact label { grid-column: 1 / -1; }
+.intent-search-form.compact textarea { resize: none; }
+.intent-search-form.compact .intent-form-actions { align-self: start; }
+@media (max-width: 620px) {
+  .intent-search-form.compact { grid-template-columns: minmax(0, 1fr); }
+}
 .catalog-layout { padding-bottom: 80px; }
 .doba-catalog-section { margin-bottom: 36px; }
 .doba-catalog-section h2 { margin: 0; font-size: 1.45rem; }

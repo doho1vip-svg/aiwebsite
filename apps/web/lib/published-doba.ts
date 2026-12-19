@@ -66,6 +66,15 @@ export async function getPublishedDoba(options: Options = {}): Promise<{ product
       const text = `${row.name} ${row.description}`.toLowerCase();
       return options.match === "any" ? terms.some((term) => text.includes(term)) : terms.every((term) => text.includes(term));
     });
+    if (options.match === "any" && terms.length) {
+      const matches = new Map(rows.map((row) => {
+        const name = row.name.toLowerCase();
+        const description = row.description.toLowerCase();
+        const score = terms.reduce((sum, term) => sum + (name.includes(term) ? 3 : 0) + (description.includes(term) ? 1 : 0), 0);
+        return [row.slug, score];
+      }));
+      rows.sort((a, b) => matches.get(b.slug)! - matches.get(a.slug)!);
+    }
     if (options.sort === "name") rows.sort((a, b) => a.name.localeCompare(b.name));
     if (options.sort === "price-asc") rows.sort((a, b) => new Decimal(a.price).comparedTo(b.price));
     if (options.sort === "price-desc") rows.sort((a, b) => new Decimal(b.price).comparedTo(a.price));

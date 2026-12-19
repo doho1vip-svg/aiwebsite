@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowIcon } from "@/components/icons";
+import { IntentSearch } from "@/components/intent-search";
 import { ProductGrid } from "@/components/product-grid";
 import { SectionHeading } from "@/components/section-heading";
 import { dobaPreviewCategory, getCategory, getProduct, getRootCategories, products } from "@/lib/catalog";
@@ -62,7 +63,7 @@ export default async function HomePage() {
               <Link href={outdoorPath} className="button button-primary">
                 Explore camping gear <ArrowIcon size={18} />
               </Link>
-              <Link href="/search" className="text-link">Browse all products <ArrowIcon size={16} /></Link>
+              <Link href="/search?mode=ai" className="text-link">Try AI Search <ArrowIcon size={16} /></Link>
             </div>
           </div>
           <div className="hero-visual">
@@ -75,6 +76,11 @@ export default async function HomePage() {
             />
           </div>
         </div>
+      </section>
+
+      <section className="container home-ai-search" id="ai-search" aria-labelledby="home-ai-heading">
+        <h2 id="home-ai-heading">AI Search</h2>
+        <IntentSearch compact />
       </section>
 
       <nav className="category-ribbon container" aria-labelledby="shop-categories">
