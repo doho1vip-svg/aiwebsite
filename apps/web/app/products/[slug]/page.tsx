@@ -1,3 +1,5 @@
+import { headers } from "next/headers";
+import { isPublicSandboxPilot, sandboxConfig, sandboxPilot } from "@/lib/paypal-sandbox";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -40,6 +42,9 @@ export default async function ProductPage({ params }: ProductPageProps) {
   const { slug } = await params;
   const product = getProduct(slug) ?? await getPublishedDobaProduct(slug);
   if (!product) notFound();
+  const showSandboxPilot = product.slug === sandboxPilot.slug &&
+    (isPublicSandboxPilot((await headers()).get("host") ?? "") ||
+      (!product.dobaListing && sandboxConfig()?.publicPilot === false));
   const preview = product.dobaPreview;
   const photo = preview?.approvedPhoto;
   const photos = product.dobaListing?.photos ?? (photo ? [...new Set([photo.src, ...(photo.gallery ?? [])])] : []);
@@ -92,6 +97,11 @@ export default async function ProductPage({ params }: ProductPageProps) {
               {product.summary !== product.shortDescription && <ProductDescription text={product.summary} />}
 
               {product.dobaListing ? <p className="fact-note">This product is available to browse. Ordering is currently unavailable.</p> : <AddToCart product={product} />}
+              {showSandboxPilot && (
+                <Link href={sandboxPilot.checkoutPath} className="button button-primary">
+                  Buy now · PayPal Sandbox
+                </Link>
+              )}
 
               <div className="demo-shipping">
                 <div>

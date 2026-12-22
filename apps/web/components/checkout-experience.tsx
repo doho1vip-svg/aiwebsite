@@ -7,6 +7,7 @@ import { checkoutSchema, type MockCheckoutResult } from "@/lib/checkout";
 import { calculateLineTotal } from "@/lib/cart";
 import { useCart } from "@/components/cart-provider";
 import { CheckIcon } from "@/components/icons";
+import { PayPalSandboxCheckout } from "@/components/paypal-sandbox-checkout";
 
 const initialForm = {
   email: "",
@@ -19,7 +20,7 @@ const initialForm = {
   postalCode: "",
 };
 
-export function CheckoutExperience() {
+export function CheckoutExperience({ paypalClientId }: { paypalClientId?: string }) {
   const { lines, hydrated, clearCart } = useCart();
   const [form, setForm] = useState(initialForm);
   const [acknowledged, setAcknowledged] = useState(false);
@@ -190,6 +191,7 @@ export function CheckoutExperience() {
         <p style={{ color: "var(--muted)", fontSize: ".76rem", marginTop: 14 }}>
           Shipping, tax and final total are not calculated. No payment authorization or fraud check is performed.
         </p>
+        {paypalClientId && <PayPalSandboxCheckout clientId={paypalClientId} lines={lines} />}
         <Link href="/search" className="text-link" style={{ marginTop: 18 }}>Continue browsing</Link>
       </aside>
     </div>

@@ -1,5 +1,10 @@
 # 开发状态
 
+## PayPal Sandbox 单品试点
+
+- D01027R32W6 在 pennywoot.com 新增 Sandbox 直购入口。测试结账只接受此款 1 件。未配置测试商户时展示等待设置，付款接口关闭。隔离发布包 Vitest 32/32、Next.js 构建及 TypeScript 通过。HTTP 冒烟覆盖单品入口、无凭证时的结账状态、备用域名限制与 noindex。真实 Sandbox 付款待配置测试商户凭证。[配置说明](docs/phase0/10-paypal-standard-checkout.md)
+
+
 更新时间：2026-12-17（Asia/Shanghai）
 
 ## Doba 美国发货试点
