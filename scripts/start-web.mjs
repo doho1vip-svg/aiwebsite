@@ -1,15 +1,19 @@
 import { spawn } from "node:child_process";
+import { createRequire } from "node:module";
+import { fileURLToPath } from "node:url";
 
 const port = process.env.PORT || "3000";
 if (!/^\d{2,5}$/.test(port)) {
   throw new Error("PORT must be a numeric TCP port.");
 }
 
-const pnpm = process.platform === "win32" ? "pnpm.cmd" : "pnpm";
+const web = new URL("../apps/web/", import.meta.url);
+const requireWeb = createRequire(new URL("package.json", web));
+const next = requireWeb.resolve("next/dist/bin/next");
 const child = spawn(
-  pnpm,
-  ["--filter", "@northline/web", "exec", "next", "start", "--hostname", "0.0.0.0", "--port", port],
-  { stdio: "inherit", env: process.env },
+  process.execPath,
+  [next, "start", "--hostname", "0.0.0.0", "--port", port],
+  { cwd: fileURLToPath(web), stdio: "inherit", env: process.env },
 );
 
 for (const signal of ["SIGINT", "SIGTERM"]) {
