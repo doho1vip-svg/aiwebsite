@@ -61,7 +61,7 @@ export async function getPublishedDoba(options: Options = {}): Promise<{ product
     const terms = (options.q ?? "").slice(0, 150).toLowerCase().split(/\s+/).filter(Boolean).slice(0, 10);
     const itemSlug = options.item ? `doba-${options.item.toLowerCase()}` : null;
     const rows = currentCatalogProducts().filter((row) => {
-      if ((itemSlug && itemSlug !== row.slug) || (allowed && !allowed.has(row.category)) || !getCategory(row.category) || getProduct(row.slug)) return false;
+      if ((itemSlug && itemSlug !== row.slug) || (allowed && !allowed.has(row.category)) || !getCategory(row.category) || (!itemSlug && getProduct(row.slug))) return false;
       if (!terms.length) return true;
       const text = `${row.name} ${row.description}`.toLowerCase();
       return options.match === "any" ? terms.some((term) => text.includes(term)) : terms.every((term) => text.includes(term));

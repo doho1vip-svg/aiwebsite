@@ -6,7 +6,7 @@ type RouteContext = { params: Promise<{ slug: string }> };
 
 export async function GET(_request: NextRequest, context: RouteContext) {
   const { slug } = await context.params;
-  const product = getProduct(slug) ?? await getPublishedDobaProduct(slug);
+  const product = await getPublishedDobaProduct(slug) ?? getProduct(slug);
   if (!product) {
     return NextResponse.json(
       { code: "product_not_found", detail: "No demo product exists with this slug." },

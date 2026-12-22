@@ -27,7 +27,7 @@ export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: ProductPageProps): Promise<Metadata> {
   const { slug } = await params;
-  const product = getProduct(slug) ?? await getPublishedDobaProduct(slug);
+  const product = await getPublishedDobaProduct(slug) ?? getProduct(slug);
   if (!product) return { title: "Product not found" };
   return pageMetadata({
     title: product.name,
@@ -40,11 +40,11 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
 
 export default async function ProductPage({ params }: ProductPageProps) {
   const { slug } = await params;
-  const product = getProduct(slug) ?? await getPublishedDobaProduct(slug);
+  const product = await getPublishedDobaProduct(slug) ?? getProduct(slug);
   if (!product) notFound();
   const showSandboxPilot = product.slug === sandboxPilot.slug &&
     (isPublicSandboxPilot((await headers()).get("host") ?? "") ||
-      (!product.dobaListing && sandboxConfig()?.publicPilot === false));
+      sandboxConfig()?.publicPilot === false);
   const preview = product.dobaPreview;
   const photo = preview?.approvedPhoto;
   const photos = product.dobaListing?.photos ?? (photo ? [...new Set([photo.src, ...(photo.gallery ?? [])])] : []);
