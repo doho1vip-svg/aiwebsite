@@ -85,7 +85,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
 
             <div className="pdp-info">
               <div className="pdp-kicker">
-                <span>pennywoot</span>
+                <span>{product.dobaListing ? `Store: ${product.dobaListing.sellerName}` : "pennywoot"}</span>
                 {category ? <span>· <Link href={`/categories/${category.slug}`}>{category.name}</Link></span> : null}
               </div>
               <h1>{product.name}</h1>

@@ -24,13 +24,13 @@ export function PublishedDobaGrid({ data, page, path, query = "", category = "",
     return params.size ? `${path}?${params}` : path;
   }
   return (
-    <section aria-label="Doba catalog previews" className="doba-catalog-section">
+    <section aria-label="pennywoot catalog" className="doba-catalog-section">
       <div className="catalog-toolbar">
-        <h2>Doba catalog previews</h2>
+        <h2>pennywoot catalog</h2>
         <p className="catalog-count">{data.total.toLocaleString("en-US")} products</p>
       </div>
       <ProductGrid products={data.products} emptyMessage="Inventory availability changed. Return to the first page to see what’s available." />
-      {pages > 1 && <nav className="catalog-page-links" aria-label="Doba catalog pages">
+      {pages > 1 && <nav className="catalog-page-links" aria-label="pennywoot catalog pages">
         {page > 1 && <Link className="button button-secondary" href={href(Math.min(pages, page - 1))}>Previous</Link>}
         <span>Page {page} of {pages}</span>
         {page < pages && <Link className="button button-secondary" href={href(page + 1)}>Next</Link>}

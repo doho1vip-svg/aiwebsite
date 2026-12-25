@@ -58,7 +58,7 @@ export type Product = {
   imageAlt: string;
   demoShippingDays: string;
   dobaPreview?: DobaPreviewItem;
-  dobaListing?: { photos: string[] };
+  dobaListing?: { sellerName: string; photos: string[] };
 };
 
 type CatalogFile = {

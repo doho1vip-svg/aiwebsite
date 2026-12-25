@@ -19,7 +19,7 @@ export async function GET(request: NextRequest) {
         price: product.price,
         currency: dataset.currency,
         variants: product.variants,
-        ...(product.dobaListing ? { kind: "doba_catalog_preview", price_kind: "preview", ship_from: "US" }
+        ...(product.dobaListing ? { kind: "doba_catalog_preview", price_kind: "preview", ship_from: "US", seller_name: product.dobaListing.sellerName }
           : product.dobaPreview ? { kind: "doba_preview", price_kind: "test", ship_from: product.dobaPreview.shipFrom } : {}),
       })),
       meta: { request_id: requestId, count: products.length, published_total: published.total, dataset: dataset.id, kind: dataset.kind, notice: dataset.notice },

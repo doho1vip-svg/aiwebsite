@@ -12,6 +12,7 @@ const listSchema = z.object({
     name: z.string().min(1),
     description: z.string().min(1),
     price: z.string().regex(/^\d+\.\d{2}$/),
+    seller_name: z.literal("pennywoot").optional(),
     photos: z.array(z.url({ protocol: /^https$/, hostname: /^image\.doba\.com$/ })).min(1),
     specifications: z.array(z.object({ label: z.string(), value: z.string() })),
   })),
@@ -42,13 +43,14 @@ function toProduct(row: z.infer<typeof listSchema>["data"][number]): Product {
     imageAlt: row.name,
     demoShippingDays: "Unavailable",
     features: [],
-    specs: row.specifications,
+    specs: row.specifications.filter(({ label, value }) =>
+      label.trim().toLowerCase() !== "brand" || value.trim().toLowerCase() !== "doba"),
     includes: [],
     useCases: [],
     limitations: [],
     faqs: [],
     variants: [],
-    dobaListing: { photos: row.photos },
+    dobaListing: { sellerName: row.seller_name ?? "pennywoot", photos: row.photos },
   };
 }
 
