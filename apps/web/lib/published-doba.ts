@@ -2,7 +2,7 @@ import { z } from "zod";
 import Decimal from "decimal.js";
 import { connection } from "next/server";
 import { categories, getCategory, getCategoryPath, getProduct, type Product } from "@/lib/catalog";
-import { currentCatalogProducts } from "@/lib/published-doba-feed";
+import { currentCatalogProducts, type FeedProduct } from "@/lib/published-doba-feed";
 
 const listSchema = z.object({
   total: z.number().int().nonnegative(),
@@ -54,6 +54,11 @@ function toProduct(row: z.infer<typeof listSchema>["data"][number]): Product {
   };
 }
 
+export function getPublishedDobaCategory(row: FeedProduct, requestedSlug?: string | null) {
+  if (row.slug !== requestedSlug && getProduct(row.slug)) return undefined;
+  return getCategory(row.category);
+}
+
 export async function getPublishedDoba(options: Options = {}): Promise<{ products: Product[]; total: number }> {
   const empty = { products: [], total: 0 };
   if (process.env.RENDER === "true" || process.env.PENNYWOOT_CATALOG_RECEIVER === "1") {
@@ -63,7 +68,7 @@ export async function getPublishedDoba(options: Options = {}): Promise<{ product
     const terms = (options.q ?? "").slice(0, 150).toLowerCase().split(/\s+/).filter(Boolean).slice(0, 10);
     const itemSlug = options.item ? `doba-${options.item.toLowerCase()}` : null;
     const rows = currentCatalogProducts().filter((row) => {
-      if ((itemSlug && itemSlug !== row.slug) || (allowed && !allowed.has(row.category)) || !getCategory(row.category) || (!itemSlug && getProduct(row.slug))) return false;
+      if ((itemSlug && itemSlug !== row.slug) || (allowed && !allowed.has(row.category)) || !getPublishedDobaCategory(row, itemSlug)) return false;
       if (!terms.length) return true;
       const text = `${row.name} ${row.description}`.toLowerCase();
       return options.match === "any" ? terms.some((term) => text.includes(term)) : terms.every((term) => text.includes(term));

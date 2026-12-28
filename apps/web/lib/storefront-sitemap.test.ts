@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { getProduct } from "./catalog";
 import { acceptCatalogFeed } from "./published-doba-feed";
 import { indexableCatalogSlugs, sitemapPageCount, sitemapPageSize, sitemapXml } from "./storefront-sitemap";
 
@@ -23,12 +24,16 @@ describe("public storefront sitemaps", () => {
       slug: "doba-d0100000001", category: "camping-hiking", name: "Fixture product", description: "Fixture",
       price: "12.00", photos: ["https://image.doba.com/fixture.jpg"], specifications: [], expiresAt: now + 90,
     };
+    const chair = { ...example, slug: "doba-d01027r32w6" };
+    expect(getProduct(chair.slug)?.dobaPreview).toBeDefined();
     expect(acceptCatalogFeed({ issuedAt: now, products: [example,
-      { ...example, slug: "doba-d01027r32w6" }, { ...example, slug: "doba-d0100000002", category: "unknown" }] }, now)).toBe(true);
-    expect(indexableCatalogSlugs(now).products).toEqual([example.slug]);
+      chair, { ...example, slug: "doba-d0100000002", category: "unknown" }] }, now)).toBe(true);
+    expect(indexableCatalogSlugs(now).products).toEqual([example.slug, chair.slug]);
     expect(indexableCatalogSlugs(now).categories).toContain("camping-hiking");
     expect(indexableCatalogSlugs(now + 90).products).toEqual([]);
-    expect(acceptCatalogFeed({ issuedAt: now + 1, products: [] }, now + 1)).toBe(true);
-    expect(indexableCatalogSlugs(now + 1).products).toEqual([]);
+    expect(acceptCatalogFeed({ issuedAt: now + 1, products: [chair] }, now + 1)).toBe(true);
+    expect(indexableCatalogSlugs(now + 1)).toEqual({ products: [chair.slug], categories: [] });
+    expect(acceptCatalogFeed({ issuedAt: now + 2, products: [] }, now + 2)).toBe(true);
+    expect(indexableCatalogSlugs(now + 2).products).toEqual([]);
   });
 });

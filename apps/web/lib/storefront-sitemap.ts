@@ -1,4 +1,5 @@
-import { getCategory, getCategoryPath, getProduct } from "@/lib/catalog";
+import { getCategoryPath } from "@/lib/catalog";
+import { getPublishedDobaCategory } from "@/lib/published-doba";
 import { currentCatalogProducts } from "@/lib/published-doba-feed";
 import { absoluteUrl, siteConfig } from "@/lib/site";
 
@@ -36,10 +37,11 @@ export function indexableCatalogSlugs(now?: number): { products: string[]; categ
   const products = new Set<string>();
   const categories = new Set<string>();
   for (const row of currentCatalogProducts(now)) {
-    const category = getCategory(row.category);
-    if (!category || getProduct(row.slug)) continue;
-    products.add(row.slug);
-    for (const ancestor of getCategoryPath(category)) categories.add(ancestor.slug);
+    if (getPublishedDobaCategory(row, row.slug)) products.add(row.slug);
+
+    const browseCategory = getPublishedDobaCategory(row);
+    if (!browseCategory) continue;
+    for (const ancestor of getCategoryPath(browseCategory)) categories.add(ancestor.slug);
   }
   return { products: [...products].sort(), categories: [...categories].sort() };
 }
