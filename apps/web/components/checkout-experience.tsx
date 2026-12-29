@@ -4,10 +4,11 @@ import Link from "next/link";
 import { useRef, useState } from "react";
 import { formatPrice, getProductBySku } from "@/lib/catalog";
 import { checkoutSchema, type MockCheckoutResult } from "@/lib/checkout";
-import { calculateLineTotal } from "@/lib/cart";
+import { calculateLineTotal, type CartLineInput } from "@/lib/cart";
 import { useCart } from "@/components/cart-provider";
 import { CheckIcon } from "@/components/icons";
 import { PayPalSandboxCheckout } from "@/components/paypal-sandbox-checkout";
+import { SsecurepayTestButton } from "@/components/ssecurepay-test-checkout";
 
 const initialForm = {
   email: "",
@@ -20,8 +21,11 @@ const initialForm = {
   postalCode: "",
 };
 
-export function CheckoutExperience({ paypalClientId }: { paypalClientId?: string }) {
-  const { lines, hydrated, clearCart } = useCart();
+export function CheckoutExperience({ paypalClientId, directLine, ssecurepayEnabled }: {
+  paypalClientId?: string; directLine?: CartLineInput; ssecurepayEnabled?: boolean;
+}) {
+  const { lines: cartLines, hydrated, clearCart } = useCart();
+  const lines = directLine ? [directLine] : cartLines;
   const [form, setForm] = useState(initialForm);
   const [acknowledged, setAcknowledged] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -61,7 +65,7 @@ export function CheckoutExperience({ paypalClientId }: { paypalClientId?: string
     );
   }
 
-  if (!hydrated) {
+  if (!directLine && !hydrated) {
     return <p className="fact-note">Loading demo cart…</p>;
   }
 
@@ -117,7 +121,7 @@ export function CheckoutExperience({ paypalClientId }: { paypalClientId?: string
             }
             if (body.data) {
               setResult(body.data);
-              clearCart();
+              if (!directLine) clearCart();
             }
           } catch {
             setError("The demo API is unavailable. Your cart is unchanged; please try again.");
@@ -183,7 +187,7 @@ export function CheckoutExperience({ paypalClientId }: { paypalClientId?: string
       </form>
 
       <aside className="checkout-summary">
-        <h2>Demo order summary</h2>
+        <h2>{directLine ? "Buy now summary" : "Demo order summary"}</h2>
         {lines.map((line) => (
           <CheckoutLine key={line.sku} sku={line.sku} quantity={line.quantity} />
         ))}
@@ -192,6 +196,7 @@ export function CheckoutExperience({ paypalClientId }: { paypalClientId?: string
           Shipping, tax and final total are not calculated. No payment authorization or fraud check is performed.
         </p>
         {paypalClientId && <PayPalSandboxCheckout clientId={paypalClientId} lines={lines} />}
+        {directLine && <SsecurepayTestButton key={`${directLine.sku}:${directLine.quantity}`} line={directLine} enabled={Boolean(ssecurepayEnabled)} />}
         <Link href="/search" className="text-link" style={{ marginTop: 18 }}>Continue browsing</Link>
       </aside>
     </div>

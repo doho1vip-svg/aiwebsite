@@ -6,8 +6,10 @@ import { Breadcrumbs } from "@/components/breadcrumbs";
 import { CheckoutExperience } from "@/components/checkout-experience";
 import { PayPalSandboxCheckout } from "@/components/paypal-sandbox-checkout";
 import { formatPrice, getProductBySku } from "@/lib/catalog";
+import { MAX_QUANTITY } from "@/lib/cart";
 import { pageMetadata } from "@/lib/site";
 import { isPublicSandboxPilot, sandboxConfig, sandboxPilot } from "@/lib/paypal-sandbox";
+import { ssecurepayTestConfig } from "@/lib/ssecurepay-test";
 
 export const dynamic = "force-dynamic";
 
@@ -18,10 +20,11 @@ export const metadata: Metadata = pageMetadata({
 });
 
 export default async function CheckoutPage({ searchParams }: {
-  searchParams: Promise<{ "paypal-test"?: string | string[] }>;
+  searchParams: Promise<{ "paypal-test"?: string | string[]; "buy-now"?: string | string[]; quantity?: string | string[] }>;
 }) {
   const paypal = sandboxConfig();
-  const pilot = (await searchParams)["paypal-test"];
+  const query = await searchParams;
+  const pilot = query["paypal-test"];
   if (pilot !== undefined) {
     const publicPage = isPublicSandboxPilot((await headers()).get("host") ?? "");
     const item = getProductBySku(sandboxPilot.sku);
@@ -43,6 +46,14 @@ export default async function CheckoutPage({ searchParams }: {
       </div>
     );
   }
+  const sku = query["buy-now"];
+  const quantity = Number(query.quantity);
+  if (sku !== undefined && (typeof sku !== "string" || !getProductBySku(sku) ||
+    typeof query.quantity !== "string" || !Number.isInteger(quantity) || quantity < 1 || quantity > MAX_QUANTITY)) {
+    notFound();
+  }
+  const directLine = typeof sku === "string" ? { sku, quantity } : undefined;
+  const ssecurepayEnabled = Boolean(ssecurepayTestConfig((await headers()).get("host")));
   return (
     <div className="container checkout-page">
       <Breadcrumbs items={[{ name: "Mock checkout" }]} />
@@ -51,7 +62,9 @@ export default async function CheckoutPage({ searchParams }: {
         <h1>Checkout without real money.</h1>
         <p>This flow validates the form, recalculates demo prices on the server and demonstrates idempotent mock responses. It is not a real order service.</p>
       </header>
-      <CheckoutExperience paypalClientId={paypal?.publicPilot ? undefined : paypal?.clientId} />
+      <CheckoutExperience key={directLine ? `${directLine.sku}:${directLine.quantity}` : "cart"}
+        directLine={directLine} ssecurepayEnabled={ssecurepayEnabled}
+        paypalClientId={paypal?.publicPilot ? undefined : paypal?.clientId} />
     </div>
   );
 }
